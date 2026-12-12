@@ -6,9 +6,9 @@ Welcome to the repository for my personal cybersecurity journey! This site showc
 ## About This Project
 
 This portfolio was built in HTML, CSS and JavaScript, featuring:
-- A dynamic landing page (index.html) with a boot-up sequence inspired by Hollywoods interpretation of hacking and cybersecurity.
+- A dynamic landing page (index.html) with a boot-up sequence inspired by Hollywoods interpretation of hacking and cybersecurity, over a scrolling hexdump wall.
 
-- A main portfolio page (portfolio.html) detailing my about section, projects, and contact information, complete with a Matrix-style raining code background.
+- A main portfolio page (portfolio.html) styled as torn, photocopied flyers taped to a scrolling hexdump wall, with a working terminal you can type commands into (try `help`).
 
 - A blog/research page (blog_research.html) to share articles and findings.
 
@@ -81,7 +81,7 @@ Beyond the surface of the HTML and JavaScript code, it contains several hidden m
 7. **Morse Code**
 - **Location**: blog_research.html
 - **Description**: A HTML comment with a morse code message inside of it.
-- **To Find**: Navigate to the blog_research.html and view the source code and find the message in the bottom section of the code. 
+- **To Find**: Navigate to the blog_research.html and view the source code and find the message near the bottom, just above the script tag. 
 - **Results**: Entering the code into a decoder we get the message:
     ```bash
     VENI VIDI VICI
@@ -95,12 +95,23 @@ Beyond the surface of the HTML and JavaScript code, it contains several hidden m
     ```bash
     "The only winning move is not to play"
     ```
+## Adding a Blog Post
+
+Every `.html` file in `posts/` is one post on the Blog.archive() page.
+
+1. Copy `posts/_template.html` and give it a new name (no leading `_`), e.g. `posts/my-new-lab.html`.
+2. Fill in the three tags at the top: `post-title`, `post-date` (YYYY-MM-DD) and `post-description` (the text shown on the card).
+3. Write the post inside `<div class="post-body">`.
+4. Push it. The **Update Blog.archive()** GitHub Action (`.github/workflows/update-blog.yml`) runs `scripts/update-blog.js`, which rebuilds the cards in `blog_research.html`, newest first.
+
+To rebuild the cards locally instead, run `node scripts/update-blog.js`.
+
 ## Tech Stack
 - HTML 5
 - CSS3
 - Vanilla JavaScript (ES6+)
-- Vanta.js (Animated background on index.html)
-- Three.js (Dependency for Vanta.js)
+- Animated hexdump background: pre-drawn columns moved with GPU-only CSS animations (no libraries)
+- Self-hosted fonts in fonts/: Rubik Dirt, Anton, Special Elite, IBM Plex Mono
 
 ## Setup
 

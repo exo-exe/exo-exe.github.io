@@ -4,33 +4,48 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>exo-exe // Blog</title>
-    <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <div id="page-transition-overlay"></div> <header class="header">
+    <div id="page-transition-overlay"></div>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <filter id="torn" x="-4%" y="-4%" width="108%" height="108%">
+            <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="11" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="14"/>
+        </filter>
+        <filter id="rough" x="-4%" y="-8%" width="108%" height="116%">
+            <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/>
+        </filter>
+    </svg>
+
+    <canvas id="matrix-background" aria-hidden="true"></canvas>
+    <button class="sound" id="sound" type="button" aria-pressed="false">[ sound: off ]</button>
+
+    <header class="header">
         <div class="container">
             <a href="portfolio.html#home" class="logo" id="header-logo">
-                <span class="logo-text"></span>
-                <span class="blink-cursor">_</span>
+                <span class="logo-text"></span><span class="blink-cursor">_</span>
             </a>
-            <nav class="nav">
-                <ul class="nav-list">
-                    <li><a href="portfolio.html#home" class="nav-link">Home</a></li>
-                    <li><a href="portfolio.html#about" class="nav-link">About</a></li>
-                    <li><a href="portfolio.html#projects" class="nav-link">Projects</a></li>
-                    <li><a href="blog_research.html" class="nav-link">Blog</a></li>
-                    <li><a href="portfolio.html#contact" class="nav-link">Contact</a></li>
-                </ul>
-            </nav>
             <button class="menu-toggle" aria-label="Toggle navigation menu">
                 <span class="hamburger"></span>
                 <span class="hamburger"></span>
                 <span class="hamburger"></span>
             </button>
+            <nav class="nav">
+                <ul class="nav-list">
+                    <li><a href="portfolio.html#home" class="nav-link">Home</a></li>
+                    <li><a href="portfolio.html#about" class="nav-link">About</a></li>
+                    <li><a href="portfolio.html#projects" class="nav-link">Projects</a></li>
+                    <li><a href="blog_research.html" class="nav-link current">Blog</a></li>
+                    <li><a href="portfolio.html#contact" class="nav-link">Contact</a></li>
+                </ul>
+            </nav>
         </div>
     </header>
 
+<main>
 <section id="blog-research" class="blog-research-section section-padding">
   <div class="container">
     <h2 class="section-title">Blog.archive()</h2>
@@ -39,43 +54,61 @@
 
 <div class="blog-grid">
 <div class="blog-post-card">
+  <h3 class="blog-post-title">wazuh-logs-and-webhooks</h3>
+  <p class="blog-post-date">Date: 22nd July 2026</p>
+  <p class="blog-post-description">Part two of my Wazuh SIEM lab: Sysmon and Auditd logging, custom rules, AbuseIPDB lookups and Discord webhook alerts.</p>
+  <a href="posts/wazuh-logs-and-webhooks.html" class="project-link">Read.more()</a>
+</div>
+
+<div class="blog-post-card">
+  <h3 class="blog-post-title">wazuh-malware-detection-response</h3>
+  <p class="blog-post-date">Date: 21st June 2026</p>
+  <p class="blog-post-description">Building a Wazuh SIEM lab with file integrity monitoring and VirusTotal checks that automatically remove malicious files.</p>
+  <a href="posts/wazuh-malware-detection-response.html" class="project-link">Read.more()</a>
+</div>
+
+<div class="blog-post-card">
   <h3 class="blog-post-title">project-ghostpad</h3>
   <p class="blog-post-date">Date: 13th August 2025</p>
-  <p class="blog-post-description">This project is to document the process of creating a laptop using old hardware that values privacy and anonymity hence the name Project GhostPad. </p>
-  <a href="https://github.com/exo-exe/project-ghostpad" class="project-link">Read.more()</a>
+  <p class="blog-post-description">This project is to document the process of creating a laptop using old hardware that values privacy and anonymity hence the name Project GhostPad.</p>
+  <a href="posts/project-ghostpad.html" class="project-link">Read.more()</a>
 </div>
 
 <div class="blog-post-card">
   <h3 class="blog-post-title">vuln-lab-windows</h3>
   <p class="blog-post-date">Date: 16th June 2025</p>
   <p class="blog-post-description">This is for the purpose of education to help new users setup multiple virtual machines to conduct ethical penetration tests against certain operating systems.</p>
-  <a href="https://github.com/exo-exe/vuln-lab-windows" class="project-link">Read.more()</a>
+  <a href="posts/vuln-lab-windows.html" class="project-link">Read.more()</a>
 </div>
 
 <div class="blog-post-card">
   <h3 class="blog-post-title">exo-exe.github.io</h3>
   <p class="blog-post-date">Date: 2nd June 2025</p>
   <p class="blog-post-description">This is a personal portfolio hosted on GitHub which documents my achievements and other projects.</p>
-  <a href="https://github.com/exo-exe/exo-exe.github.io" class="project-link">Read.more()</a>
+  <a href="posts/exo-exe-github-io.html" class="project-link">Read.more()</a>
 </div>
 
 <div class="blog-post-card">
   <h3 class="blog-post-title">vuln-lab-linux</h3>
   <p class="blog-post-date">Date: 22nd May 2025</p>
   <p class="blog-post-description">This is for the purpose of education to help new users setup multiple virtual machines to conduct ethical penetration tests against certain operating systems.</p>
-  <a href="https://github.com/exo-exe/vuln-lab-linux" class="project-link">Read.more()</a>
+  <a href="posts/vuln-lab-linux.html" class="project-link">Read.more()</a>
 </div>
 </div>
 <!-- BLOG GRID END -->
 
   </div>
 </section>
+</main>
 
     <footer class="footer">
         <div class="container">
             <p>&copy; 2025 exo-exe. All rights reserved. // System online.</p>
+            <p class="note-null">0x00 = null byte. End of string.</p>
         </div>
     </footer>
+
+    <!-- ...- . -. .. / ...- .. -.. .. / ...- .. -.-. .. -->
 
     <script src="js/script.js"></script>
 </body>

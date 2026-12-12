@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="post-title" content="wazuh-logs-and-webhooks">
+    <meta name="post-date" content="2026-07-22">
+    <meta name="description" content="Part two of my Wazuh SIEM lab: Sysmon and Auditd logging, custom rules, AbuseIPDB lookups and Discord webhook alerts.">
+    <meta name="post-description" content="Part two of my Wazuh SIEM lab: Sysmon and Auditd logging, custom rules, AbuseIPDB lookups and Discord webhook alerts.">
+    <title>exo-exe // wazuh-logs-and-webhooks</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div id="page-transition-overlay"></div>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <filter id="torn" x="-4%" y="-4%" width="108%" height="108%">
+            <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="11" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="14"/>
+        </filter>
+        <filter id="rough" x="-4%" y="-8%" width="108%" height="116%">
+            <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/>
+        </filter>
+    </svg>
+
+    <canvas id="matrix-background" aria-hidden="true"></canvas>
+    <button class="sound" id="sound" type="button" aria-pressed="false">[ sound: off ]</button>
+
+    <header class="header">
+        <div class="container">
+            <a href="../portfolio.html#home" class="logo" id="header-logo">
+                <span class="logo-text"></span><span class="blink-cursor">_</span>
+            </a>
+            <button class="menu-toggle" aria-label="Toggle navigation menu">
+                <span class="hamburger"></span>
+                <span class="hamburger"></span>
+                <span class="hamburger"></span>
+            </button>
+            <nav class="nav">
+                <ul class="nav-list">
+                    <li><a href="../portfolio.html#home" class="nav-link">Home</a></li>
+                    <li><a href="../portfolio.html#about" class="nav-link">About</a></li>
+                    <li><a href="../portfolio.html#projects" class="nav-link">Projects</a></li>
+                    <li><a href="../blog_research.html" class="nav-link current">Blog</a></li>
+                    <li><a href="../portfolio.html#contact" class="nav-link">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="section-padding">
+        <div class="container post-container">
+            <a href="../blog_research.html" class="post-back">$ cd ../Blog.archive()</a>
+
+            <article class="flyer post-flyer">
+                <span class="tape a"></span>
+                <span class="tape b"></span>
+
+                <header class="post-head">
+                    <h1 class="post-title">wazuh-logs-and-webhooks</h1>
+                    <p class="post-subtitle">Wazuh SIEM: Sysmon, Auditd, Custom Rules &amp; Webhooks</p>
+                    <div class="post-meta">
+                        <p class="stamp">22nd July 2026</p>
+                        <a href="https://github.com/exo-exe/wazuh-logs-and-webhooks" class="btn" target="_blank" rel="noopener">View on GitHub</a>
+                    </div>
+                </header>
+
+                <div class="post-body">
+<h2>Introduction</h2>
+<p>In this next repository we are going to expand upon the previous work significantly by:</p>
+<ul>
+<li>Sysmon on the Windows Virtual Machine (VM)</li>
+<li>Auditd on the Ubuntu Virtual Machine (VM)</li>
+<li>Creating Custom Wazuh Rules &amp; Tagging with MITRE ATT&amp;CK IDs.</li>
+<li>Add AbuseIPDB lookups for outbound connection IP's.</li>
+<li>Add webhook integration (Slack, Discord or Email).</li>
+</ul>
+<h2>Disclaimer</h2>
+<p>This lab environment and the contents within are strictly for education purposes only. The author of this repository takes no responsibility for any form of misuse against online systems targeted by the attacks discussed or used in this project.</p>
+<h2>Specifications</h2>
+<p>The specifications for my own host machine are as follows in the table below that I will be using to conduct the experiment and run all of the virtual machines simultaneously. For the experiment, we will be using <a href="https://www.virtualbox.org/wiki/Downloads" target="_blank" rel="noopener">Oracle VirtualBox</a> as I prefer it over the likes of VMWare.</p>
+<table>
+<thead>
+<tr>
+  <th>PC Component</th>
+  <th>Host Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>CPU</td>
+  <td>Ryzen 9 5900x</td>
+</tr>
+<tr>
+  <td>RAM</td>
+  <td>Corsair Vengence 4x32GB (3200MHz)</td>
+</tr>
+<tr>
+  <td>HDD</td>
+  <td>4TB Ironwolf 7200RPM</td>
+</tr>
+</tbody>
+</table>
+<h2>System Resources</h2>
+<p>In the table below this section is the system resources given to each machine. Use this later when installing each individual virtual machine.</p>
+<table>
+<thead>
+<tr>
+  <th>Resource</th>
+  <th>Wazuh OVA</th>
+  <th>Ubuntu 22.04</th>
+  <th>Windows 10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>CPU (Cores)</td>
+  <td>4</td>
+  <td>4</td>
+  <td>4</td>
+</tr>
+<tr>
+  <td>RAM</td>
+  <td>8192 MB</td>
+  <td>8192 MB</td>
+  <td>8192 MB</td>
+</tr>
+<tr>
+  <td>HDD</td>
+  <td>25GB</td>
+  <td>80GB</td>
+  <td>80GB</td>
+</tr>
+</tbody>
+</table>
+<h2>Prerequisite#</h2>
+<p>I strongly recommend if you are wanting to start on this lab you should first check out the initial lab posted in a previous repository found here <a href="https://github.com/exo-exe/wazuh-malware-detection-response" target="_blank" rel="noopener">here</a>. After booting up the machines you may need to restart the Wazuh dashboard with:</p>
+<pre><code>sudo systemctl restart wazuh-manager
+</code></pre>
+<p>If that doesn't work and you still can't access the Wazuh dashboard simply enter the following commands on the Wazuh OVA virtual machine:</p>
+<pre><code>sudo systemctl stop wazuh-manager
+WAIT A COUPLE OF MINUTES
+sudo systemctl start wazuh-manager
+</code></pre>
+<p>Try and enter the IP address of the Wazuh Manager on the virtual machines internet browser and if you can login and see both of your machines connected you are ready to proceed.</p>
+<h2>Sysmon Installation for Windows</h2>
+<p>Sysmon is a really powerful tool for network administrators and security analysts. It allows you to collect event information of what is happening on the end device and the purpose of this is so we can pump this information into our Wazuh Manager to keep track of everything that is happening on the end device. You can download Sysmon <a href="https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon" target="_blank" rel="noopener">here</a>.  Once downloaded extract the file and run the Sysmon64 version.</p>
+<p>Run as admin Powershell and navigate to where extracted Sysmon is and paste location of config afterwards add the -i arguement</p>
+<p><img src="../images/posts/wazuh-logs-and-webhooks/pasted-image-20260713131403.webp" width="1023" height="249" loading="lazy" decoding="async" alt="Screenshot" /></p>
+<p>Verify Installed Service with the following command:</p>
+<p><img src="../images/posts/wazuh-logs-and-webhooks/pasted-image-20260713131516.webp" width="434" height="117" loading="lazy" decoding="async" alt="Screenshot" /></p>
+<p>Event Viewer &gt; Applications and Services Logs &gt; Microsoft &gt; Windows &gt; Sysmon &gt; Operational as seen in the image below:</p>
+<p><img src="../images/posts/wazuh-logs-and-webhooks/pasted-image-20260713131749.webp" width="785" height="543" loading="lazy" decoding="async" alt="Screenshot" /></p>
+<p>Make sure you have Event ID 1:</p>
+<p><img src="../images/posts/wazuh-logs-and-webhooks/pasted-image-20260713131912.png" width="400" height="440" loading="lazy" decoding="async" alt="Screenshot" /></p>
+<p>Create a new group called Sysmon in the Wazuh Manager Dashboard:</p>
+<p><img src="../images/posts/wazuh-logs-and-webhooks/pasted-image-20260713142912.webp" width="1204" height="626" loading="lazy" decoding="async" alt="Screenshot" /></p>
+<p>Click the pen to edit the agentconf with the following configuration:</p>
+<p><img src="../images/posts/wazuh-logs-and-webhooks/pasted-image-20260713142950.webp" width="1209" height="587" loading="lazy" decoding="async" alt="Screenshot" /></p>
+<p>This makes it so the agent installed on the Windows device will specifically look for the eventchannel's information and put it into our Wazuh Manager to monitor.</p>
+<pre><code>&lt;localfile&gt;
+  &lt;location&gt;Microsoft-Windows-Sysmon/Operational&lt;/location&gt;
+  &lt;log_format&gt;eventchannel&lt;/log_format&gt;
+&lt;/localfile&gt;
+</code></pre>
+<p>Add the Windows 10 machine with the agent to the Sysmon group:</p>
+<p><img src="../images/posts/wazuh-logs-and-webhooks/pasted-image-20260713144049.webp" width="1195" height="438" loading="lazy" decoding="async" alt="Screenshot" /></p>
+<p>We next need to restart the Wazuh Service as we have added to the agent.conf file. This can be done by entering the following command.</p>
+<pre><code>Restart-Service -Name WazuhSvc
+</code></pre>
+<p>Create a backup of the configuration:</p>
+<pre><code>sudo cp /var/ossec/etc/ossec.conf /var/ossec/etc/ossec.conf.bak
+</code></pre>
+<p>Check the file for logall</p>
+<pre><code>sudo grep -A1 &quot;logall&quot; /var/ossec/etc/ossec.conf
+</code></pre>
+<p><img src="../images/posts/wazuh-logs-and-webhooks/pasted-image-20260713134324.png" width="758" height="106" loading="lazy" decoding="async" alt="Screenshot" /></p>
+<p>Edit the file with nano:</p>
+<p><img src="../images/posts/wazuh-logs-and-webhooks/pasted-image-20260713134453.png" width="590" height="343" loading="lazy" decoding="async" alt="Screenshot" /></p>
+<p>Navigate to threat hunting, and check for Windows VM events.</p>
+<p><img src="../images/posts/wazuh-logs-and-webhooks/pasted-image-20260713143343.webp" width="1212" height="630" loading="lazy" decoding="async" alt="Screenshot" />
+^^ You can see in the data.win.system.channel Microsoft-Windows-Sysmon/Operational</p>
+<p>To check further go to Threat Hunting &gt; Explore Agent &gt; Windows 10 and then enter the following into the search field</p>
+<pre><code>**data.win.system.providerName: Microsoft-Windows-Sysmon**
+</code></pre>
+<h2>Sysmon Installation for Ubuntu</h2>
+<p>Now we can run SysmonForLinux but instead we are going to use Auditd as Auditd is the native framework instead but functions similarly to Sysmon. To start we will install it with the following command:</p>
+<pre><code>sudo apt-get install auditd
+</code></pre>
+<p>Once the installation has complete we need to make sure to start and enable the service on boot so that any configuration or changes made to the files is added to the audit log.</p>
+<pre><code>sudo systemctl start auditd &amp;&amp; sudo systemctl enable auditd
+</code></pre>
+<p>After this step go to the Wazuh Dashboard and create a new group under the Agents Management &gt; Groups &gt; Add new group. We will simply call this group SysmonLinux.</p>
+<p><img src="../images/posts/wazuh-logs-and-webhooks/pasted-image-20260722131611.webp" width="1166" height="395" loading="lazy" decoding="async" alt="Screenshot" /></p>
+<p>Next click the pencil icon to edit the group configuration and enter the following into the agent.conf:</p>
+<pre><code>&lt;agent_config&gt;
+	&lt;localfile&gt;
+		&lt;location&gt;/var/log/audit/audit.log&lt;/location&gt;
+		&lt;log_format&gt;audit&lt;/log_format&gt;
+	&lt;/localfile&gt;
+&lt;agent_config&gt;
+</code></pre>
+<p>Save the file and restart the Wazuh agent on your Ubuntu machine using:</p>
+<pre><code>sudo systemctl restart wazuh-agent
+</code></pre>
+<p>Due to us not having a directory for Crowdstrike currently we can comment them out of the audit.rules file:</p>
+<pre><code>sudo nano /etc/audit/rules.d/audit.rules
+</code></pre>
+<p>Also files with the directory can also be commented out by adding a # in front of each line:</p>
+<pre><code>/etc/filebeat or /usr/share/filebeat
+</code></pre>
+<p>You can easily find these lines in nano by using Ctrl+W and entering in the word you need to find.</p>
+<p>Once you have completed this you can run:</p>
+<pre><code>sudo augenrules --load
+</code></pre>
+<p>If after running this command and it shows that you still have errors on specific lines please refer back to:</p>
+<pre><code>sudo nano /etc/audit/rules.d/audit.rules
+</code></pre>
+<p>and comment out the specific file paths that were listed.</p>
+<p>We can see in the following screenshot that the log file has been updated in our Ubuntu machine and the full log can be found in the audit.log file.</p>
+<p><img src="../images/posts/wazuh-logs-and-webhooks/pasted-image-20260722130000.webp" width="593" height="617" loading="lazy" decoding="async" alt="Screenshot" /></p>
+<p>If we run the same command again you will see in the Wazuh logs for this particular machine that the Auditd configuration has been updated</p>
+<p><img src="../images/posts/wazuh-logs-and-webhooks/pasted-image-20260722131206.webp" width="1198" height="374" loading="lazy" decoding="async" alt="Screenshot" /></p>
+<h2>Custom Wazuh Rules</h2>
+<p>On top of the audit and sysmon logs that we have already added it is also important to always add some custom rules. These rules could be triggered if certain services are called or when a particular user creates a file in a certain directory.</p>
+<p>For the following process we will be installing these rules on the Wazuh Manager virtual machine</p>
+<pre><code>curl -so ~/wazuh_socfortress_rules.sh https://raw.githubusercontent.com/socfortress/Wazuh-Rules/main/wazuh_socfortress_rules.sh &amp;&amp; bash ~/wazuh_socfortress_rules.sh
+</code></pre>
+<p>Make sure to confirm and enter y for yes when installing the script.</p>
+<p><img src="../images/posts/wazuh-logs-and-webhooks/pasted-image-20260713145244.png" width="805" height="716" loading="lazy" decoding="async" alt="Screenshot" /></p>
+<p>Check that the custom rules have been uploaded:
+Server Management &gt; Rules &gt; Custom Rules &gt; Manage Rules</p>
+<p><img src="../images/posts/wazuh-logs-and-webhooks/pasted-image-20260713145430.webp" width="1178" height="583" loading="lazy" decoding="async" alt="Screenshot" /></p>
+<h2>AbuseIPDB Integration</h2>
+<p>AbuseIPDB is a database of public IP addresses are known to be malicious and can be incorporated into this SIEM project. The AbuseIPDB follows a similar installation to the Discord Webhook integration which will be covered later in the document and requires us to create an account and get an API key for us to utilize it. Fortunately for AbuseIPDB you are allowed up to 1000 IP database checks daily which is more than enough for the testing purposes of this lab.</p>
+<p>Navigate to <a href="https://www.abuseipdb.com/" target="_blank" rel="noopener">AbuseIPDB</a> and create an account:</p>
+<p><img src="../images/posts/wazuh-logs-and-webhooks/pasted-image-20260713150638.webp" width="1252" height="697" loading="lazy" decoding="async" alt="Screenshot" /></p>
+<p>Go to My API &gt; Keys and Create a new API key. You have access too 1000 IP checks a day for free</p>
+<p><img src="../images/posts/wazuh-logs-and-webhooks/pasted-image-20260713152236.webp" width="1203" height="644" loading="lazy" decoding="async" alt="Screenshot" /></p>
+<p>Paste the following in local_rules.xml</p>
+<pre><code>&lt;group name=&quot;local,syslog,sshd,&quot;&gt;
+  &lt;rule id=&quot;100002&quot; level=&quot;5&quot;&gt;
+    &lt;if_sid&gt;5716&lt;/if_sid&gt;
+    &lt;match type=&quot;pcre2&quot;&gt;\b(?!(10)|192\.168|172\.(2[0-9]|1[6-9]|3[0-1])|(25[6-9]|2[6-9][0-9]|[3-9][0-9][0-9]|99[1-9]))[0-9]{1,3}\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)&lt;/match&gt;
+    &lt;description&gt;sshd: Authentication failed from a public IP address $(srcip).&lt;/description&gt;
+    &lt;group&gt;authentication_failed,authentication_success,pci_dss_10.2.4,pci_dss_10.2.5,&lt;/group&gt;
+  &lt;/rule&gt;
+
+  &lt;rule id=&quot;100003&quot; level=&quot;5&quot;&gt;
+    &lt;if_sid&gt;5715&lt;/if_sid&gt;
+    &lt;match type=&quot;pcre2&quot;&gt;\b(?!(10)|192\.168|172\.(2[0-9]|1[6-9]|3[0-1])|(25[6-9]|2[6-9][0-9]|[3-9][0-9][0-9]|99[1-9]))[0-9]{1,3}\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)&lt;/match&gt;
+    &lt;description&gt;sshd: Authentication succeeded from a public IP address $(srcip).&lt;/description&gt;
+    &lt;group&gt;authentication_failed,authentication_success,pci_dss_10.2.4,pci_dss_10.2.5,&lt;/group&gt;
+  &lt;/rule&gt;
+&lt;/group&gt;
+</code></pre>
+<p>Add this to ossec.conf:</p>
+<pre><code>&lt;localfile&gt;
+  &lt;log_format&gt;syslog&lt;/log_format&gt;
+  &lt;location&gt;/var/log/test.log&lt;/location&gt;
+&lt;/localfile&gt;
+</code></pre>
+<p>Create an injector file:</p>
+<pre><code>echo &quot;Dec 10 01:02:02 host sshd[1234]: Failed none for root from 45.159.112.120 port 1066 ssh2&quot; &gt;&gt; injector
+
+echo &quot;Dec 10 01:02:02 host sshd[1234]: Accepted none for root from 64.62.197.132 port 1066 ssh2&quot; &gt;&gt; injector
+</code></pre>
+<p>Su Root if you havent already then inject the files:</p>
+<pre><code>cat injector &gt;&gt; /var/log/test.log
+</code></pre>
+<p>Then check the Threat Events</p>
+<p><img src="../images/posts/wazuh-logs-and-webhooks/pasted-image-20260713163746.webp" width="574" height="595" loading="lazy" decoding="async" alt="Screenshot" /></p>
+<h2>Discord Webhook Integration</h2>
+<p>Webhook integrations are incredibly powerful and can be implemented by security engineers to receive alerts and updates when they are not at their station. For the purpose of the following example I'll be using Discord but this could easily be done over Slack in a more professional setting.</p>
+<p>Firstly we need to create the webhook by navigating to the text channel we wish the updates to go into and clicking: Settings &gt; Integrations &gt; Create Webhook:</p>
+<p><strong>NOTE: DON'T SHARE YOUR WEBHOOK WITH ANYONE</strong></p>
+<p><img src="../images/posts/wazuh-logs-and-webhooks/pasted-image-20260720104333.webp" width="981" height="358" loading="lazy" decoding="async" alt="Screenshot" /></p>
+<p>Navigate to where we made the AbuseIPDB integration in the /var/ossec/integrations folder:</p>
+<p><img src="../images/posts/wazuh-logs-and-webhooks/pasted-image-20260720105118.webp" width="584" height="275" loading="lazy" decoding="async" alt="Screenshot" /></p>
+<p>Use the following commands from <a href="https://learntohomelab.com/" target="_blank" rel="noopener">here</a>:</p>
+<pre><code>wget https://raw.githubusercontent.com/maikroservice/wazuh-integrations/main/discord/custom-discord
+wget https://raw.githubusercontent.com/maikroservice/wazuh-integrations/main/discord/custom-discord.py
+</code></pre>
+<p>Depending on the alert level, the script will send a different colour to the webhook. For instance anything lower than a 5 will be considered green, anything between 5 and 7 will be yellow and anything higher will be considered red as these are critical.</p>
+<p>Correctly set the permissions of the files just downloaded:</p>
+<pre><code>sudo chmod 750 /var/ossec/integrations/custom-*
+sudo chown root:wazuh /var/ossec/integrations/custom-*
+</code></pre>
+<p>Enter the following into the /var/ossec/etc/ossec.conf file:</p>
+<pre><code>&lt;integration&gt;  
+&lt;name&gt;custom-discord&lt;/name&gt;  
+&lt;hook_url&gt;https://discord.com/api/webhooks/XXXXXXXXXXX&lt;/hook_url&gt;  
+&lt;alert_format&gt;json&lt;/alert_format&gt;  
+&lt;/integration&gt;
+</code></pre>
+<p>Make sure to replace the hook_url section with your own Webhook.</p>
+<p>Now restart the wazuh-manager with the following command:</p>
+<pre><code>sudo systemctl restart wazuh-manager
+</code></pre>
+<p>Upon restarting you should see that the agent automatically sends a webhook to display that it is listening:</p>
+<p><img src="../images/posts/wazuh-logs-and-webhooks/pasted-image-20260720142145.webp" width="517" height="286" loading="lazy" decoding="async" alt="Screenshot" /></p>
+<p>If we try to go to root on the Ubuntu machine which is monitored by the Wazuh agent and enter in the incorrect details:</p>
+<p><img src="../images/posts/wazuh-logs-and-webhooks/pasted-image-20260720142111.webp" width="597" height="181" loading="lazy" decoding="async" alt="Screenshot" /></p>
+<p>We will receive a Wazuh Alert, displaying which rule has been flagged and on what specific machine.</p>
+<p><img src="../images/posts/wazuh-logs-and-webhooks/pasted-image-20260720142130.webp" width="427" height="279" loading="lazy" decoding="async" alt="Screenshot" /></p>
+<p>The scripts used in this section can be customized using the Python programming language to only flag critical level threats incase you believe there to be too much spam coming from the wazuh-manager but that won't be covered in this repository and you are welcome to tailor it to your needs.</p>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 exo-exe. All rights reserved. // System online.</p>
+            <p class="note-null">0x00 = null byte. End of string.</p>
+        </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+</body>
+</html>

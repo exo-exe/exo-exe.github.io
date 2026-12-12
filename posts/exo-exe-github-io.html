@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="post-title" content="exo-exe.github.io">
+    <meta name="post-date" content="2025-06-02">
+    <meta name="description" content="This is a personal portfolio hosted on GitHub which documents my achievements and other projects.">
+    <meta name="post-description" content="This is a personal portfolio hosted on GitHub which documents my achievements and other projects.">
+    <title>exo-exe // exo-exe.github.io</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div id="page-transition-overlay"></div>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <filter id="torn" x="-4%" y="-4%" width="108%" height="108%">
+            <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="11" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="14"/>
+        </filter>
+        <filter id="rough" x="-4%" y="-8%" width="108%" height="116%">
+            <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/>
+        </filter>
+    </svg>
+
+    <canvas id="matrix-background" aria-hidden="true"></canvas>
+    <button class="sound" id="sound" type="button" aria-pressed="false">[ sound: off ]</button>
+
+    <header class="header">
+        <div class="container">
+            <a href="../portfolio.html#home" class="logo" id="header-logo">
+                <span class="logo-text"></span><span class="blink-cursor">_</span>
+            </a>
+            <button class="menu-toggle" aria-label="Toggle navigation menu">
+                <span class="hamburger"></span>
+                <span class="hamburger"></span>
+                <span class="hamburger"></span>
+            </button>
+            <nav class="nav">
+                <ul class="nav-list">
+                    <li><a href="../portfolio.html#home" class="nav-link">Home</a></li>
+                    <li><a href="../portfolio.html#about" class="nav-link">About</a></li>
+                    <li><a href="../portfolio.html#projects" class="nav-link">Projects</a></li>
+                    <li><a href="../blog_research.html" class="nav-link current">Blog</a></li>
+                    <li><a href="../portfolio.html#contact" class="nav-link">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="section-padding">
+        <div class="container post-container">
+            <a href="../blog_research.html" class="post-back">$ cd ../Blog.archive()</a>
+
+            <article class="flyer post-flyer">
+                <span class="tape a"></span>
+                <span class="tape b"></span>
+
+                <header class="post-head">
+                    <h1 class="post-title">exo-exe.github.io</h1>
+                    <p class="post-subtitle">exo-exe // Cybersecurity Portfolio</p>
+                    <div class="post-meta">
+                        <p class="stamp">2nd June 2025</p>
+                        <a href="https://github.com/exo-exe/exo-exe.github.io" class="btn" target="_blank" rel="noopener">View on GitHub</a>
+                    </div>
+                </header>
+
+                <div class="post-body">
+<p>Welcome to the repository for my personal cybersecurity journey! This site showcases my projects and skills in the cybersecurity landscape. It's designed with a hacker aesthetic and is not just a standard display of my work, but an interactive experience for those curious to look deeper.</p>
+<p><strong>Live Site</strong>: <a href="https://exo-exe.github.io/" target="_blank" rel="noopener">https://exo-exe.github.io/</a></p>
+<h2>About This Project</h2>
+<p>This portfolio was built in HTML, CSS and JavaScript, featuring:</p>
+<ul>
+<li><p>A dynamic landing page (index.html) with a boot-up sequence inspired by Hollywoods interpretation of hacking and cybersecurity, over a scrolling hexdump wall.</p>
+</li>
+<li><p>A main portfolio page (portfolio.html) styled as torn, photocopied flyers taped to a scrolling hexdump wall, with a working terminal you can type commands into (try <code>help</code>).</p>
+</li>
+<li><p>A blog/research page (blog_research.html) to share articles and findings.</p>
+</li>
+<li><p>Interactive elements, animations, and a responsive design.</p>
+</li>
+</ul>
+<p>The theme is heavily inspired by hacker culture, cyberpunk aesthetics, and a general love for all things digital and mysterious.</p>
+<h2>Hidden Challenges &amp; Easter Eggs</h2>
+<p>Beyond the surface of the HTML and JavaScript code, it contains several hidden messages, puzzles and Easter eggs. Consider this your <strong>SPOILER WARNING</strong>. Can you find them all?</p>
+<ol>
+<li><strong>The Matrix Has you...</strong></li>
+</ol>
+<ul>
+<li><p><strong>Location</strong>: portfolio.html (HTML Head Comments)</p>
+</li>
+<li><p><strong>Description</strong>: Two HTML comments.</p>
+<ul>
+<li>The first being a direct quote from The Matrix (1999):</li>
+</ul>
+<pre><code class="language-bash">&quot;This is your last chance. After this, there is no turning back...&quot;
+</code></pre>
+<ul>
+<li>The second is a Base64 encoded string:</li>
+</ul>
+<pre><code class="language-bash">aHR0cHM6Ly93d3cueW91dHViZS5jb20vd2F0Y2gdj02cnJQUC1RT0Yzaw==
+</code></pre>
+</li>
+<li><p><strong>To Find</strong>: View the page source code of portfolio.html and inspect the &lt;head&gt; section.</p>
+</li>
+<li><p><strong>Decoded</strong>: The Base 64 string decodes to a YouTube URL: <a href="https://www.youtube.com/watch?v=6rrPP-QOF3k" target="_blank" rel="noopener">https://www.youtube.com/watch?v=6rrPP-QOF3k</a> (You'll have to see what lies here)</p>
+</li>
+</ul>
+<ol start="2">
+<li><strong>The Encrypted Footer</strong></li>
+</ol>
+<ul>
+<li><strong>Location</strong>: portfolio.html (Footer Section)</li>
+<li><strong>Description</strong>:<ul>
+<li>A HTML comment with a quote from V for Vendetta:</li>
+</ul>
+<pre><code class="language-bash">&quot;He hoped to remind the world that fairness, justice, and freedom are more than words. They are perspectives.&quot;
+</code></pre>
+<ul>
+<li>A hidden link (&lt;a class=&quot;hidden-link&quot;&gt;) with the text <em>hidden_clue</em> (styled to be invisible). This link contains data-secret and data-iv attributes, hinting at AES encryption. The challenge lies in working out if this is the key or not!</li>
+</ul>
+</li>
+</ul>
+<ol start="3">
+<li><strong>Words from Mr.Robot</strong></li>
+</ol>
+<ul>
+<li><strong>Location</strong>: robots.txt</li>
+<li><strong>Description</strong>: The entire content of robots.txt is a Base 64 encoded message.</li>
+<li><strong>To Find</strong>: Navigate directly to the robots.txt file in your browser( eg. <a href="https://exo-exe.github.io/robots.txt" target="_blank" rel="noopener">https://exo-exe.github.io/robots.txt</a>). Copy the content and decode it using a Base64 decoder.</li>
+<li><strong>Decoded</strong>: The messafe is a quote from the Mr.Robot about reality and the digital age:<pre><code class="language-bash">“Is any of it real? I mean, look at this. Look at it! A world built on fantasy. Synthetic emotions in the form of pills. Psychological warfare in the form of advertising.&quot;
+</code></pre>
+</li>
+</ul>
+<ol start="4">
+<li><strong>Console Whispers</strong></li>
+</ol>
+<ul>
+<li><strong>Location</strong>: js/script.js (triggered on page load, visable in Developer Console)</li>
+<li><strong>Description</strong>: Several themed messages are logged to the browser's developer console when the main portfolio page loads:<ul>
+<li>System.log: Initiating connection to digital matrix...</li>
+<li>System.log: Access granted. Keep your eyes open.</li>
+<li>System.log: Some secrets are not meant for the surface web. Check the source for clues.</li>
+</ul>
+</li>
+<li><strong>To Find</strong>: Open your browser's developer tools (usually F12) and check the &quot;Console&quot; tab when portfolio.html is loaded.</li>
+</ul>
+<ol start="5">
+<li><strong>The Konami Code</strong></li>
+</ol>
+<ul>
+<li><strong>Location</strong>: js/script.js (triggered by keyboard input on most pages)</li>
+<li><strong>Description</strong>: Entering the classic Konami Code will trigger a pop-up message.</li>
+<li><strong>To Trigger</strong>: On your keyboard, press the sequence:<pre><code class="language-bash">↑ ↑ ↓ ↓ ← → ← → B A
+</code></pre>
+</li>
+<li><strong>Ressult</strong>: A model dialog appears with the message:<pre><code class="language-bash">// ACCESS GRANTED // Well done finding on finding this easter egg.
+</code></pre>
+</li>
+</ul>
+<ol start="6">
+<li><strong>Sitemap Glyphs</strong></li>
+</ol>
+<ul>
+<li><strong>Location</strong>: sitemap.xml</li>
+<li><strong>Description</strong>: An ASCII art picture is embedded within the XML comments of the sitemap.</li>
+<li><strong>To Find</strong>: Navigate directly to the sitemap.xml (e.g. <a href="https://exo-exe.github.io/sitemap.xml" target="_blank" rel="noopener">https://exo-exe.github.io/sitemap.xml</a>) and view its raw source.</li>
+<li><strong>Content</strong>: A piece of terminal style ASCII art with a subtle message.</li>
+</ul>
+<ol start="7">
+<li><strong>Morse Code</strong></li>
+</ol>
+<ul>
+<li><strong>Location</strong>: blog_research.html</li>
+<li><strong>Description</strong>: A HTML comment with a morse code message inside of it.</li>
+<li><strong>To Find</strong>: Navigate to the blog_research.html and view the source code and find the message near the bottom, just above the script tag.</li>
+<li><strong>Results</strong>: Entering the code into a decoder we get the message:<pre><code class="language-bash">VENI VIDI VICI
+</code></pre>
+</li>
+</ul>
+<ol start="8">
+<li><strong>Encoded Images</strong></li>
+</ol>
+<ul>
+<li><strong>Location</strong>: images/img(2).png</li>
+<li>Description: This image is similar but it is hiding a message to those willing enough to pay close attention.</li>
+<li><strong>To Find</strong>: By downloading the image and by using the AES Key with a website like (<a href="https://www.pelock.com/products/steganography-online-codec" target="_blank" rel="noopener">https://www.pelock.com/products/steganography-online-codec</a>) you'll get acces to a hidden message.</li>
+<li><strong>Results</strong>: We get a quote from the 1983 film WarGames:<pre><code class="language-bash">&quot;The only winning move is not to play&quot;
+</code></pre>
+</li>
+</ul>
+<h2>Adding a Blog Post</h2>
+<p>Every <code>.html</code> file in <code>posts/</code> is one post on the Blog.archive() page.</p>
+<ol>
+<li>Copy <code>posts/_template.html</code> and give it a new name (no leading <code>_</code>), e.g. <code>posts/my-new-lab.html</code>.</li>
+<li>Fill in the three tags at the top: <code>post-title</code>, <code>post-date</code> (YYYY-MM-DD) and <code>post-description</code> (the text shown on the card).</li>
+<li>Write the post inside <code>&lt;div class=&quot;post-body&quot;&gt;</code>.</li>
+<li>Push it. The <strong>Update Blog.archive()</strong> GitHub Action (<code>.github/workflows/update-blog.yml</code>) runs <code>scripts/update-blog.js</code>, which rebuilds the cards in <code>blog_research.html</code>, newest first.</li>
+</ol>
+<p>To rebuild the cards locally instead, run <code>node scripts/update-blog.js</code>.</p>
+<h2>Tech Stack</h2>
+<ul>
+<li>HTML 5</li>
+<li>CSS3</li>
+<li>Vanilla JavaScript (ES6+)</li>
+<li>Animated hexdump background: pre-drawn columns moved with GPU-only CSS animations (no libraries)</li>
+<li>Self-hosted fonts in fonts/: Rubik Dirt, Anton, Special Elite, IBM Plex Mono</li>
+</ul>
+<h2>Setup</h2>
+<ol>
+<li>Clone the repository:<pre><code class="language-bash">git clone https://github.com/exo-exe/exo-exe.github.io
+</code></pre>
+</li>
+<li>Open index.html or portfolio.html in your browser to view the site locally.</li>
+</ol>
+<h2>Contributing</h2>
+<p>While this is a personal portfolio, if you spot any bugs or have any suggestions for improving the code or adding more fun secrets, feel free to open an issue or submit a pull request.</p>
+<p><em>exo-exe // System online</em></p>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 exo-exe. All rights reserved. // System online.</p>
+            <p class="note-null">0x00 = null byte. End of string.</p>
+        </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+</body>
+</html>

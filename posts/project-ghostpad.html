@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="post-title" content="project-ghostpad">
+    <meta name="post-date" content="2025-08-13">
+    <meta name="description" content="This project is to document the process of creating a laptop using old hardware that values privacy and anonymity hence the name Project GhostPad.">
+    <meta name="post-description" content="This project is to document the process of creating a laptop using old hardware that values privacy and anonymity hence the name Project GhostPad.">
+    <title>exo-exe // project-ghostpad</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div id="page-transition-overlay"></div>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <filter id="torn" x="-4%" y="-4%" width="108%" height="108%">
+            <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="11" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="14"/>
+        </filter>
+        <filter id="rough" x="-4%" y="-8%" width="108%" height="116%">
+            <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/>
+        </filter>
+    </svg>
+
+    <canvas id="matrix-background" aria-hidden="true"></canvas>
+    <button class="sound" id="sound" type="button" aria-pressed="false">[ sound: off ]</button>
+
+    <header class="header">
+        <div class="container">
+            <a href="../portfolio.html#home" class="logo" id="header-logo">
+                <span class="logo-text"></span><span class="blink-cursor">_</span>
+            </a>
+            <button class="menu-toggle" aria-label="Toggle navigation menu">
+                <span class="hamburger"></span>
+                <span class="hamburger"></span>
+                <span class="hamburger"></span>
+            </button>
+            <nav class="nav">
+                <ul class="nav-list">
+                    <li><a href="../portfolio.html#home" class="nav-link">Home</a></li>
+                    <li><a href="../portfolio.html#about" class="nav-link">About</a></li>
+                    <li><a href="../portfolio.html#projects" class="nav-link">Projects</a></li>
+                    <li><a href="../blog_research.html" class="nav-link current">Blog</a></li>
+                    <li><a href="../portfolio.html#contact" class="nav-link">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="section-padding">
+        <div class="container post-container">
+            <a href="../blog_research.html" class="post-back">$ cd ../Blog.archive()</a>
+
+            <article class="flyer post-flyer">
+                <span class="tape a"></span>
+                <span class="tape b"></span>
+
+                <header class="post-head">
+                    <h1 class="post-title">project-ghostpad</h1>
+                    <p class="post-subtitle">Project GhostPad</p>
+                    <div class="post-meta">
+                        <p class="stamp">13th August 2025</p>
+                        <a href="https://github.com/exo-exe/project-ghostpad" class="btn" target="_blank" rel="noopener">View on GitHub</a>
+                    </div>
+                </header>
+
+                <div class="post-body">
+<p><strong>DIFFICULTY:</strong> Intermediate - Advanced</p>
+<p><strong>Status:</strong> Stable Guide (Tested on Lenovo ThinkPad T430)</p>
+<p><strong>Tails Version:</strong> Version 6.18</p>
+<h2>Overview</h2>
+<p><img src="https://i.ibb.co/PGMsXF6g/Project-Ghost-1.png" loading="lazy" decoding="async" alt="Project GhostPad" /></p>
+<p><em>Is privacy even a thing anymore or just a tagline used by companies to harvest and sell your data?</em></p>
+<p>The aim of this project was for me to test the viability of the highest form of security and privacy without going completely off grid and not using electronical devices.</p>
+<h2>Why This is Useful</h2>
+<ul>
+<li><strong>Amnesic Computing</strong> - Without maintaining persistence Tails forgets everything when shutdown.</li>
+<li><strong>Field-Ready</strong> - Great for journalistis and researchers requiring quick and secure communication.</li>
+<li><strong>Testing Network Security</strong> - Run Wi-Fi penetration tests without the risk of accidentally keeping sensitive information.</li>
+</ul>
+<h2>Hardware Used</h2>
+<ul>
+<li><strong>Laptop:</strong> <a href="https://amzn.eu/d/8ttnTVQ" target="_blank" rel="noopener">Lenovo ThinkPad T430</a></li>
+<li><strong>Wi-Fi Adapter:</strong> <a href="https://amzn.eu/d/bDZiMQ3" target="_blank" rel="noopener">TP-Link Archer T2U Nano</a> / USB Hotspot Tethering</li>
+<li><strong>Tails USB Drive:</strong> <a href="https://amzn.eu/d/4Nn6hAb" target="_blank" rel="noopener">SanDisk 128GB Ultra Flair USB 3.0</a> <em>(You only really need 32GB but I wanted to have more storage</em>)</li>
+<li><strong>Toolkit:</strong> Phillips Screwdriver</li>
+</ul>
+<h2>Laptop Specifications</h2>
+<ul>
+<li><strong>CPU:</strong> Intel i5-3320M</li>
+<li><strong>RAM:</strong> 16GB DDR3</li>
+<li><strong>GPU:</strong> Intel HD Graphics 4000</li>
+</ul>
+<h2>Laptop Component Removal - T430</h2>
+<ul>
+<li>Phillips Screwdriver</li>
+<li>Plastic Spudger or Guitar Pick</li>
+<li>Small Container for Screws</li>
+<li>Good Lighting and Uncluttered Workspace</li>
+<li><strong>Optional:</strong> Anti-Static Wrist Strap</li>
+</ul>
+<h2>Power Down &amp; Remove Battery</h2>
+<ul>
+<li>Shut down the T430 completely and unplug all cables.</li>
+<li>Flip the laptop over.</li>
+<li>Slide the battery release switch to the right whilst sliding the battery upwards.</li>
+</ul>
+<h2>Remove Laptop Storage/SSD</h2>
+<ul>
+<li>Unscrew the Storage Cover Bay <em>(Back side of the laptop in the right corner)</em></li>
+<li>After unscrewing slowly pry the cover from the laptop.</li>
+<li>Use a screwdriver to grab the two black tabs on either side or use the built in tab to pull the storage out.</li>
+</ul>
+<h2>Remove Internal Wi-Fi Card</h2>
+<ul>
+<li>Look at the back of the device, you should see a rectangular section with two Phillips screws.</li>
+<li>Unscrew these two screws (Keep the screws safe in a storage container)</li>
+<li>You should see two wires which are the Wi-Fi antennas.</li>
+<li>You should notice another screw in this compartment, unscrew it.</li>
+<li>Flip the laptop over and open it up.</li>
+<li>Slowly place pressure on the keyboard and slide it towards the screen. It should pop out of the laptops shell.</li>
+<li>Make sure to not rip the keyboard out as there is a fragile ribbon that can tear during this process.</li>
+<li>Under the keyboard in the middle you should see a small Wi-Fi adapter held in by a single screw. Unscrew it and put back together the laptop.</li>
+</ul>
+<h2>Remove Webcam &amp; Microphone</h2>
+<ul>
+<li>Pry open the rim of the display panel, specifically the top portion.</li>
+<li>Remove the small screws holding the camera in place.</li>
+<li>Remove the cable connection to the webcam/microphone (You can cut this out if you dont require it).</li>
+<li>Neatly place the cable back and seal up the shell around the display.</li>
+</ul>
+<h2>Optional: Remove or Disconnect Speakers</h2>
+<p>If you wish to go above and beyond you can also remove/disconnect the speakers that they can be used by threat actors as microphones as shown <a href="https://news.sophos.com/en-us/2016/11/24/how-your-speakers-could-be-turned-into-eavesdropping-microphones/" target="_blank" rel="noopener">here</a>.</p>
+<ul>
+<li>Continuing on from removing the Wi-Fi Adapter you will notice two screws above the wrist rest, remove these.</li>
+<li>Pry up the palm rest using your tool of choice.</li>
+<li>The speakers should be located on either side of the laptop, follow each cable and remove it from the motherboard.</li>
+<li>These speakers may also be secured with screws, you can also remove these and pull the speakers out to be extra secure.</li>
+</ul>
+<h2>Creating a TAILS Bootable USB</h2>
+<ul>
+<li>Download <a href="https://tails.net/install/download/index.en.html" target="_blank" rel="noopener">Tails</a> from the attached link.</li>
+<li>Download <a href="https://rufus.ie/en/" target="_blank" rel="noopener">Rufus</a> executable.</li>
+<li>Plug in your USB.</li>
+<li>Load Rufus.</li>
+<li>Select Device.</li>
+<li>Click the SELECT button and pick your Tails Image.</li>
+<li>Click Start.</li>
+<li>Wait until it completes and then remove the USB.</li>
+</ul>
+<h2>BIOS Settings</h2>
+<p>In this section we will cover how to set the USB as the primary drive along with how to take an additional step to disable certain settings which are useful for privacy.</p>
+<ul>
+<li>Plug your USB into the device.</li>
+<li>Press the power button on the Lenovo T430.</li>
+<li>Press F12 multiple times until you are in the boot menu.</li>
+<li>Locate the Boot Mode Settings.</li>
+<li>Use the + or - buttons to move your USB up to the top of the boot queue.</li>
+</ul>
+<p>Also an additional thing that you may want to consider is that you may want to disable Secure Boot by navigating to the Security tab and selecting Disable.</p>
+<h2>First Time Boot</h2>
+<p>Depending on the Wi-Fi adapter that you have selected you may want to enable Root Permissions by clicking the + icon when loading up Tails and setting a password.</p>
+<p>If you don't have a <a href="https://tails.net/doc/anonymous_internet/no-wifi/index.en.html" target="_blank" rel="noopener">Wi-Fi adapter</a> that works out of the box with Tails you can always use your phones hotspot and utilize tethering over USB.</p>
+<h2>Correct Shutdown Process</h2>
+<p>Yes it may be aesthetic to simply unplug the USB and watch the system break down whilst spitting out lines of processes. The correct way to shutdown is to like normal, manually shutdown and remove the USB otherwise you are at risk of <a href="https://nordvpn.com/cybersecurity/glossary/cold-boot-attack/" target="_blank" rel="noopener">Cold Boot Attacks</a>.</p>
+<h2>What Youve Achieved</h2>
+<ul>
+<li>No Internal SSD → No Local Storage Risk</li>
+<li>No Internal Wi-Fi Adapter → Not Tied to MAC Address</li>
+<li>No Webcam/Microphone → Blocks Audio/Video Capture</li>
+<li>No Speakers <strong>(Optional)</strong> → Removes Speaker-as-Microphone Threat</li>
+</ul>
+<h2>Improvements</h2>
+<p>If you have any additional improvements that may be useful to increase privacy on this device don't hesitate to reach out to me!</p>
+<p>I am aware that my current Wi-Fi adapter isn't natively supported by Tails OS but I intend on buying one of the specified ones soon.</p>
+<h2>Acknowledgements</h2>
+<p>I would like to acknowledge the YouTube channel GhostStrats for the guidance on how to conduct this project. The tutorials were instrumental on documenting my journey of how to build this device.</p>
+<p>You can find the channel here: <a href="https://www.youtube.com/@GhostStrats/featured" target="_blank" rel="noopener">GhostStrats</a></p>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 exo-exe. All rights reserved. // System online.</p>
+            <p class="note-null">0x00 = null byte. End of string.</p>
+        </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+</body>
+</html>

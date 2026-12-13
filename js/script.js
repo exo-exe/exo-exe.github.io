@@ -735,6 +735,7 @@ document.addEventListener('DOMContentLoaded', () => {
         flagTimer = setInterval(scheduleLaugh, 200);
     }
 
+    const touch = matchMedia('(hover: none)').matches;
     let flagPhase = '';      // 'laugh' -> 'rmrf' -> 'dead'
     let fxBus = null;
     const later = (fn, ms) => setTimeout(() => { if (flagEl) fn(); }, ms);
@@ -802,7 +803,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </p>
                 <p class="flag-hint">click to execute</p>
             </div>
-            <button type="button" class="flag-exit">[ esc ] exit</button>`;
+            <button type="button" class="flag-exit">${touch ? '[ tap ] exit' : '[ esc ] exit'}</button>`;
         document.body.append(flagEl);
         document.documentElement.style.overflow = 'hidden';
         requestAnimationFrame(() => requestAnimationFrame(() => flagEl && flagEl.classList.add('show')));
@@ -945,9 +946,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 flagEl.innerHTML = `
                     <div class="reboot">
                         <p>system halted.</p>
-                        <p class="reboot-key">[ press any key to reboot ]<span class="blink-cursor">_</span></p>
+                        <p class="reboot-key">${touch ? '[ tap to reboot ]' : '[ press any key to reboot ]'}<span class="blink-cursor">_</span></p>
                     </div>
-                    <button type="button" class="flag-exit">[ esc ] back to site</button>`;
+                    <button type="button" class="flag-exit">${touch ? '[ tap ] back to site' : '[ esc ] back to site'}</button>`;
                 flagEl.classList.remove('crt-off');
                 flagEl.style.removeProperty('--g');
                 flagEl.querySelector('.flag-exit').addEventListener('click', (e) => { e.stopPropagation(); closeFlag(); });

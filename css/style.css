@@ -1077,3 +1077,44 @@ main, footer { position: relative; z-index: 1; }
     cursor: pointer;
 }
 .flag-exit:hover { color: #fff; border-color: #fff; }
+
+/* ---------- Mobile fixes ---------- */
+/* Grid/flex children may shrink below their content's natural width */
+.about-text-content, .image-button-wrapper { min-width: 0; }
+.ls-listing { max-width: 100%; }
+.section-title { max-width: 100%; }
+
+@media (max-width: 768px) {
+    .about-content { grid-template-columns: minmax(0, 1fr); }
+    .about-buttons { width: 100%; }
+    /* sized so the longest title, Projects.execute(), fits one line on any phone */
+    .section-title { font-size: clamp(1.2rem, 7vw, 3.4rem); white-space: nowrap; padding: 4px 12px 7px; margin-bottom: 32px; }
+    /* no empty row under the logo while the menu is closed */
+    .header .container { row-gap: 0; }
+    .nav-list { padding-top: 12px; padding-bottom: 6px; }
+    .ls-listing { font-size: 11px; padding: 10px 12px; }
+
+    /* Sound toggle lives in the header bar on phones instead of covering text */
+    .sound {
+        top: calc(env(safe-area-inset-top, 0px) + 20px);
+        bottom: auto;
+        right: 86px;
+        z-index: 1001;
+        padding: 6px 8px;
+        font-size: 0;
+    }
+    .sound::before { content: "sfx: off"; font: 400 11px/1 var(--mono); }
+    .sound[aria-pressed="true"]::before { content: "sfx: on"; }
+}
+
+@media (max-width: 420px) {
+    .logo { font-size: 1.4rem; }
+    .flyer { padding: 18px 16px; }
+    .about-text-content p { font-size: 16px; }
+    .ls-listing { font-size: 10px; }
+    .project-card, .blog-post-card, .machine-card { padding: 26px 20px 20px; }
+}
+@media (max-width: 370px) {
+    .logo { font-size: 1.2rem; }
+    .sound { right: 86px; padding: 6px 6px; }
+}

@@ -102,10 +102,24 @@ Every `.html` file in `posts/` is one post on the Blog.archive() page.
 1. Copy `posts/_template.html` and give it a new name (no leading `_`), e.g. `posts/my-new-lab.html`.
 2. Fill in the three tags at the top: `post-title`, `post-date` (YYYY-MM-DD) and `post-description` (the text shown on the card).
 3. Write the post inside `<div class="post-body">`.
-4. Push it. The **Update Blog.archive()** GitHub Action (`.github/workflows/update-blog.yml`) runs `scripts/update-blog.js`, which rebuilds the cards in `blog_research.html`, newest first.
+4. Push it. The **Update site cards** GitHub Action (`.github/workflows/update-site.yml`) runs `scripts/update-site.js`, which rebuilds the cards in `blog_research.html`, newest first.
 
-To rebuild the cards locally instead, run `node scripts/update-blog.js`.
+## Adding a Machine Write-up
 
+Every `.html` file in `machines/` is one machine on the Machines.pwn() page (`machines.html`).
+
+1. Copy `machines/_template.html` and give it a new name (no leading `_`), e.g. `machines/lame.html`.
+2. Fill in the `machine-*` tags at the top: name, platform (use `Other` for machines you built yourself), OS, difficulty (Easy / Medium / Hard / Insane), date rooted (YYYY-MM-DD), tags (comma separated) and the card description. The page's title, date and info sheet fill themselves in from these tags.
+3. Write the write-up inside `<div class="post-body">`.
+4. Push it. The same Action rebuilds the machine cards, and the OS / difficulty / platform filters pick up any new values automatically.
+
+Only publish write-ups for retired machines, in line with the HackTheBox rules.
+
+To rebuild all cards locally, run `node scripts/update-site.js`.
+
+9. **flag.txt**
+- **Location**: portfolio.html (About section, `~/loot` listing) or type `cat flag.txt` in the hero terminal.
+- **Result**: The site fades to black and an animated ASCII skull laughs with an 8-bit laugh. Underneath, `root@0xNULL:~# ./ez-pz.exe` is waiting to be run. Run it and the terminal executes `rm -rfv /*`, deletes the site (and everything else), kernel panics, powers off like an old CRT and then reboots into the boot sequence. To use a different laugh, save it as `audio/ez-pz-laugh.mp3`.
 ## Tech Stack
 - HTML 5
 - CSS3

@@ -399,13 +399,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const commands = {
-        help: () => print('whoami  id  about  projects  blog  cv  contact  github  linkedin  xxd  sudo  clear'),
-        whoami: () => print('exo-exe (Olly Wright) // infosec student @ Sheffield Hallam'),
+        help: () => print('whoami  id  about  projects  blog  machines  cv  contact  github  linkedin  ls  cat  xxd  sudo  clear'),
+        whoami: () => print('exo-exe (Olly Wright) // junior penetration tester'),
         id: () => print('uid=1337(exo-exe) gid=1337(infosec) groups=27(sudo?),1337(ctf)'),
         about: () => { print('jumping to About.me()'); scrollToTarget('#about'); },
         projects: () => { print('jumping to Projects.execute()'); scrollToTarget('#projects'); },
         contact: () => { print('jumping to Contact.init()'); scrollToTarget('#contact'); },
         blog: () => { print('opening Blog.archive() ...'); setTimeout(() => goTo('blog_research.html'), 300); },
+        machines: () => { print('opening Machines.pwn() ...'); setTimeout(() => goTo('machines.html'), 300); },
         cv: () => {
             print('downloading CV.pdf ...');
             const a = document.createElement('a');
@@ -420,8 +421,15 @@ document.addEventListener('DOMContentLoaded', () => {
         xxd: () => xxd('Check the source for clues.').forEach((l) => print(l)),
         nmap: () => print('22/tcp  filtered  ssh\n443/tcp open      https\n1337/tcp open     ???'),
         sudo: () => print('exo-exe is not in the sudoers file. This incident will be reported.', 'err'),
-        ls: () => print('index.html  portfolio.html  blog_research.html  robots.txt  sitemap.xml  images/  documents/'),
-        cat: () => print('cat: try viewing the source instead.', 'err'),
+        ls: (args) => {
+            if (/loot/.test(args)) print('notes.md  flag.txt');
+            else print('index.html  portfolio.html  blog_research.html  machines.html  robots.txt  sitemap.xml  images/  documents/  loot/');
+        },
+        cat: (args) => {
+            if (/flag\.txt/.test(args)) { print('reading flag.txt ...'); openFlag(); }
+            else if (/notes\.md/.test(args)) print('- enumerate everything\n- try harder\n- check ~/loot');
+            else print('cat: try viewing the source instead.', 'err');
+        },
         rm: () => {
             print("rm: cannot remove '/': permission denied", 'err');
             const f = $('flyer');
@@ -444,7 +452,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!raw) return;
             print('$ ' + raw, 'cmd');
             const name = raw.split(/\s+/)[0].toLowerCase();
-            if (Object.prototype.hasOwnProperty.call(commands, name)) commands[name]();
+            const args = raw.slice(name.length).trim();
+            if (Object.prototype.hasOwnProperty.call(commands, name)) commands[name](args);
             else print(`${name}: command not found. Type help.`, 'err');
         });
     }
@@ -530,6 +539,456 @@ document.addEventListener('DOMContentLoaded', () => {
         if (playing) crackle();
     }
     if (soundBtn) soundBtn.addEventListener('click', toggleSound);
+
+    /* --- Machines.pwn(): filter, search and sort ------------------------- */
+    const filterBox = $('machine-filter');
+    const machineGrid = document.querySelector('.machine-grid');
+    if (filterBox && machineGrid) {
+        const cards = [...machineGrid.querySelectorAll('.machine-card')];
+        if (cards.length) {
+            filterBox.hidden = false;
+            const search = $('machine-search');
+            const sortSel = $('machine-sort');
+            const count = $('machine-count');
+            const none = $('machine-none');
+            const ORDER = { difficulty: ['easy', 'medium', 'hard', 'insane'] };
+            const state = { os: 'all', difficulty: 'all', platform: 'all' };
+
+            // Build the chips from whatever values the cards actually have
+            filterBox.querySelectorAll('.filter-group').forEach((group) => {
+                const key = group.dataset.filter;
+                let values = [...new Set(cards.map((c) => c.dataset[key]).filter(Boolean))];
+                // "Other" = machines I built myself: always offered, always last
+                if (key === 'platform' && !values.some((v) => v.toLowerCase() === 'other')) values.push('Other');
+                const order = ORDER[key];
+                values.sort((a, b) => {
+                    if (key === 'platform') {
+                        if (a.toLowerCase() === 'other') return 1;
+                        if (b.toLowerCase() === 'other') return -1;
+                    }
+                    return order
+                        ? ((order.indexOf(a.toLowerCase()) + 99) % 100) - ((order.indexOf(b.toLowerCase()) + 99) % 100)
+                        : a.localeCompare(b);
+                });
+                ['all', ...values].forEach((v) => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'filter-chip';
+                    b.textContent = v;
+                    if (key === 'platform' && v.toLowerCase() === 'other') b.title = 'Machines I built myself';
+                    b.dataset.value = v;
+                    b.setAttribute('aria-pressed', String(v === 'all'));
+                    b.addEventListener('click', () => {
+                        state[key] = v;
+                        group.querySelectorAll('.filter-chip').forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
+                        apply();
+                    });
+                    group.append(b);
+                });
+                if (values.length < 2 && key !== 'platform') group.hidden = true;
+            });
+
+            function apply() {
+                const q = search.value.trim().toLowerCase();
+                let shown = 0;
+                cards.forEach((c) => {
+                    const ok = ['os', 'difficulty', 'platform'].every((k) => state[k] === 'all' || c.dataset[k] === state[k]) &&
+                        (!q || `${c.dataset.name} ${c.dataset.tags} ${c.dataset.os} ${c.dataset.platform} ${c.dataset.difficulty} ${c.textContent}`.toLowerCase().includes(q));
+                    c.hidden = !ok;
+                    if (ok) shown++;
+                });
+                const by = sortSel.value;
+                const sorted = [...cards].sort((a, b) => {
+                    if (by === 'oldest') return (a.dataset.date || '').localeCompare(b.dataset.date || '');
+                    if (by === 'difficulty') return (a.dataset.rank - b.dataset.rank) || (b.dataset.date || '').localeCompare(a.dataset.date || '');
+                    if (by === 'name') return a.dataset.name.localeCompare(b.dataset.name);
+                    return (b.dataset.date || '').localeCompare(a.dataset.date || '');
+                });
+                sorted.forEach((c) => machineGrid.append(c));
+                count.textContent = `${shown}/${cards.length} rooted`;
+                none.hidden = shown !== 0;
+            }
+
+            function reset() {
+                search.value = '';
+                sortSel.value = 'newest';
+                Object.keys(state).forEach((k) => { state[k] = 'all'; });
+                filterBox.querySelectorAll('.filter-chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.value === 'all')));
+                apply();
+            }
+
+            search.addEventListener('input', apply);
+            sortSel.addEventListener('change', apply);
+            document.querySelectorAll('#machine-reset, [data-reset]').forEach((b) => b.addEventListener('click', reset));
+            apply();
+        }
+    }
+
+    /* --- Machine write-ups: fill the info sheet from the machine-* tags ---- */
+    const mName = document.querySelector('meta[name="machine-name"]');
+    if (mName) {
+        const mv = (n) => (document.querySelector(`meta[name="machine-${n}"]`) || {}).content || '';
+        const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        const pretty = (iso) => {
+            const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+            if (!m) return iso;
+            const d = +m[3];
+            const suf = d > 3 && d < 21 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[d % 10] || 'th');
+            return `${d}${suf} ${MONTHS[+m[2] - 1]} ${m[1]}`;
+        };
+        const set = (key, val) => document.querySelectorAll(`[data-m="${key}"]`).forEach((el) => { el.textContent = val; });
+        set('name', mv('name'));
+        set('date', 'Rooted ' + pretty(mv('date')));
+        set('platform', mv('platform'));
+        set('os', mv('os'));
+        set('tags', mv('tags'));
+        document.querySelectorAll('[data-m="difficulty"]').forEach((el) => {
+            const d = mv('difficulty');
+            el.innerHTML = '';
+            const chip = document.createElement('span');
+            chip.className = 'chip diff diff-' + d.toLowerCase().replace(/[^a-z]+/g, '');
+            chip.textContent = d;
+            el.append(chip);
+        });
+        document.title = 'exo-exe // ' + mv('name');
+    }
+
+    /* --- flag.txt ----------------------------------------------------------
+       Fades to black, then the animated ASCII skull laughs "ez-pz.exe" on a loop.
+       The laugh is a synthesised 8-bit "HA-HA-HA-HA-HA". To use your own clip
+       instead, save it as audio/ez-pz-laugh.mp3 and it will be played on repeat. */
+    const scriptEl = document.querySelector('script[src$="js/script.js"]');
+    const SITE = scriptEl ? new URL('../', scriptEl.src).href : './';
+    const LAUGH = { period: 1.0, count: 5, gap: .16, len: .12, freqs: [660, 622, 587, 554, 494] };
+    let flagEl = null, flagAC = null, flagBus = null, flagTimer = 0, flagAudio = null, flagStart = 0, flagNext = 0, prevTitle = '';
+
+    function haAt(t) {
+        // The "HA" syllables of one laugh loop, starting at time t
+        const out = flagAC.createGain();
+        out.gain.value = .16;
+        out.connect(flagBus);
+        for (let i = 0; i < LAUGH.count; i++) {
+            const t0 = t + i * LAUGH.gap;
+            const f = LAUGH.freqs[i];
+            const osc = flagAC.createOscillator();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(f, t0);
+            osc.frequency.exponentialRampToValueAtTime(f * .82, t0 + LAUGH.len);
+            const vib = flagAC.createOscillator();
+            vib.type = 'square';
+            vib.frequency.value = 30;
+            const vibAmt = flagAC.createGain();
+            vibAmt.gain.value = f * .035;
+            vib.connect(vibAmt).connect(osc.frequency);
+            const env = flagAC.createGain();
+            env.gain.setValueAtTime(0, t0);
+            env.gain.linearRampToValueAtTime(1, t0 + .008);
+            env.gain.setValueAtTime(1, t0 + LAUGH.len * .55);
+            env.gain.linearRampToValueAtTime(0, t0 + LAUGH.len);
+            osc.connect(env).connect(out);
+            osc.start(t0); vib.start(t0);
+            osc.stop(t0 + LAUGH.len + .02); vib.stop(t0 + LAUGH.len + .02);
+            // breathy "h" at the start of each syllable
+            const n = flagAC.createBufferSource();
+            const buf = flagAC.createBuffer(1, Math.floor(flagAC.sampleRate * .03), flagAC.sampleRate);
+            const d = buf.getChannelData(0);
+            for (let k = 0; k < d.length; k++) d[k] = (Math.random() * 2 - 1) * (1 - k / d.length);
+            n.buffer = buf;
+            const hp = flagAC.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.value = 1800;
+            const ng = flagAC.createGain();
+            ng.gain.value = .35;
+            n.connect(hp).connect(ng).connect(out);
+            n.start(t0);
+        }
+    }
+
+    function scheduleLaugh() {
+        if (!flagBus) return;
+        while (flagNext < flagAC.currentTime + .6) {
+            haAt(flagNext);
+            flagNext += LAUGH.period;
+        }
+    }
+
+    async function startLaugh(delay) {
+        // Prefer the user's own clip if it exists
+        try {
+            const res = await fetch(SITE + 'audio/ez-pz-laugh.mp3', { method: 'HEAD' });
+            if (res.ok && flagEl && flagPhase === 'laugh') {
+                flagAudio = new Audio(SITE + 'audio/ez-pz-laugh.mp3');
+                flagAudio.loop = true;
+                flagStart = 0;
+                setTimeout(() => { if (flagAudio) flagAudio.play().catch(() => {}); }, delay * 1000);
+                return;
+            }
+        } catch (e) { /* no custom clip (or opened from disk): use the synth */ }
+        if (!flagEl || flagPhase !== 'laugh') return;
+        if (!flagAC) flagAC = new (window.AudioContext || window.webkitAudioContext)();
+        await flagAC.resume();
+        if (!flagEl || flagPhase !== 'laugh') return;
+        flagBus = flagAC.createGain();
+        flagBus.connect(flagAC.destination);
+        flagStart = flagNext = flagAC.currentTime + delay;
+        scheduleLaugh();
+        flagTimer = setInterval(scheduleLaugh, 200);
+    }
+
+    let flagPhase = '';      // 'laugh' -> 'rmrf' -> 'dead'
+    let fxBus = null;
+    const later = (fn, ms) => setTimeout(() => { if (flagEl) fn(); }, ms);
+
+    function stopLaugh() {
+        clearInterval(flagTimer);
+        if (flagAudio) { flagAudio.pause(); flagAudio = null; }
+        if (flagBus) { flagBus.disconnect(); flagBus = null; }
+    }
+
+    // Tiny sound effects for the terminal (key clicks, power-down)
+    function fx() {
+        if (!flagAC) return null;
+        if (!fxBus) { fxBus = flagAC.createGain(); fxBus.gain.value = .5; fxBus.connect(flagAC.destination); }
+        return fxBus;
+    }
+    function keyClick() {
+        const bus = fx(); if (!bus) return;
+        const t = flagAC.currentTime;
+        const o = flagAC.createOscillator();
+        const g = flagAC.createGain();
+        o.type = 'square';
+        o.frequency.value = 1800 + Math.random() * 900;
+        g.gain.setValueAtTime(.06, t);
+        g.gain.exponentialRampToValueAtTime(.0001, t + .025);
+        o.connect(g).connect(bus);
+        o.start(t); o.stop(t + .03);
+    }
+    function powerDown() {
+        const bus = fx(); if (!bus) return;
+        const t = flagAC.currentTime;
+        const o = flagAC.createOscillator();
+        const g = flagAC.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(900, t);
+        o.frequency.exponentialRampToValueAtTime(30, t + .6);
+        g.gain.setValueAtTime(.18, t);
+        g.gain.exponentialRampToValueAtTime(.0001, t + .65);
+        o.connect(g).connect(bus);
+        o.start(t); o.stop(t + .7);
+    }
+
+    function openFlag() {
+        if (flagEl) return;
+        // Create the audio context inside the click so browsers allow sound
+        if (!flagAC) {
+            try { flagAC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { flagAC = null; }
+        }
+        if (flagAC) flagAC.resume();
+        prevTitle = document.title;
+        document.title = 'flag.txt';
+        flagPhase = 'laugh';
+        flagEl = document.createElement('div');
+        flagEl.className = 'flag-overlay';
+        flagEl.setAttribute('role', 'dialog');
+        flagEl.setAttribute('aria-modal', 'true');
+        flagEl.setAttribute('aria-label', 'flag.txt');
+        flagEl.innerHTML = `
+            <p class="flag-path">root@0xNULL:~/loot# cat flag.txt</p>
+            <div class="flag-stage">
+                <img class="flag-skull" src="${SITE}images/flag/skull-laugh.webp" alt="ASCII skull laughing">
+                <p class="flag-text">
+                    <span class="flag-prompt">root@0xNULL:~#</span>
+                    <button type="button" class="flag-exec" disabled><span class="flag-typed"></span></button><span class="blink-cursor">_</span>
+                </p>
+                <p class="flag-hint">click to execute</p>
+            </div>
+            <button type="button" class="flag-exit">[ esc ] exit</button>`;
+        document.body.append(flagEl);
+        document.documentElement.style.overflow = 'hidden';
+        requestAnimationFrame(() => requestAnimationFrame(() => flagEl && flagEl.classList.add('show')));
+        flagEl.querySelector('.flag-exit').addEventListener('click', closeFlag);
+        startLaugh(1.0);
+
+        // type "./ez-pz.exe" once the skull is up, then make it clickable
+        const exec = flagEl.querySelector('.flag-exec');
+        const typed = flagEl.querySelector('.flag-typed');
+        const msg = './ez-pz.exe';
+        let i = 0;
+        const typeIt = () => {
+            if (i < msg.length) { typed.textContent += msg[i++]; later(typeIt, 90); return; }
+            exec.disabled = false;
+            flagEl.classList.add('armed');
+            exec.focus({ preventScroll: true });
+        };
+        later(typeIt, 1500);
+        exec.addEventListener('click', runEzPz);
+        console.log('%c$ cat flag.txt\nez-pz.exe', 'color: #d9786f; font-family: monospace; font-size: 1.2em;');
+    }
+
+    /* ./ez-pz.exe -> rm -rfv /* -> kernel panic -> reboot */
+    const SITE_FILES = ['index.html', 'portfolio.html', 'blog_research.html', 'machines.html', 'css/style.css', 'js/script.js',
+        'fonts/RubikDirt-400.woff', 'fonts/Anton-400.woff', 'fonts/SpecialElite-400.woff', 'fonts/IBMPlexMono-400.woff',
+        'images/avatar.jpg', 'images/img.png', 'images/img(2).png', 'images/flag/skull-laugh.webp',
+        'documents/CV.pdf', 'robots.txt', 'sitemap.xml', 'README.md', 'posts/', 'machines/', 'scripts/update-site.js'];
+    const SYS_DIRS = ['/bin', '/sbin', '/usr/bin', '/usr/sbin', '/usr/lib/x86_64-linux-gnu', '/usr/share/doc', '/usr/share/wordlists',
+        '/etc', '/etc/ssh', '/var/log', '/var/lib/dpkg/info', '/home/exo-exe', '/home/exo-exe/.ssh', '/opt/tools', '/root',
+        '/lib/modules/6.8.0-0xnull/kernel/drivers/net', '/boot', '/srv/ctf'];
+    const SYS_NAMES = ['bash', 'sh', 'ls', 'cat', 'sudo', 'su', 'ssh', 'sshd', 'nmap', 'python3', 'perl', 'gcc', 'curl', 'wget', 'nc',
+        'msfconsole', 'hashcat', 'john', 'gobuster', 'sqlmap', 'burpsuite', 'passwd', 'shadow', 'group', 'hosts', 'crontab', 'fstab',
+        'sudoers', 'syslog', 'auth.log', 'kern.log', 'rockyou.txt', 'id_rsa', 'id_rsa.pub', 'authorized_keys', '.bash_history',
+        'libc.so.6', 'libssl.so.3', 'libcrypto.so.3', 'ld-linux-x86-64.so.2', 'vmlinuz-6.8.0-0xnull', 'initrd.img-6.8.0-0xnull',
+        'grub.cfg', 'flag.txt', 'user.txt', 'root.txt', 'notes.md', 'e1000e.ko', 'iwlwifi.ko'];
+
+    function runEzPz() {
+        if (flagPhase !== 'laugh') return;
+        flagPhase = 'rmrf';
+        stopLaugh();
+        document.title = 'root@0xNULL: ~';
+        flagEl.classList.remove('armed');
+        flagEl.classList.add('term-mode');
+        const stage = flagEl.querySelector('.flag-stage');
+        const path = flagEl.querySelector('.flag-path');
+        if (path) path.remove();
+        stage.outerHTML = '<div class="rmrf" role="log" aria-live="off"><pre class="rmrf-log"></pre></div>';
+        const box = flagEl.querySelector('.rmrf');
+        const log = flagEl.querySelector('.rmrf-log');
+        const lines = [];
+        const MAX = 90;   // only what fits on screen stays in the page
+        let pending = '';
+        const out = (text, cls) => {
+            const el = document.createElement('span');
+            el.className = 'rl' + (cls ? ' ' + cls : '');
+            el.textContent = text + '\n';
+            log.append(el);
+            lines.push(el);
+            if (lines.length > MAX) lines.shift().remove();
+            box.scrollTop = box.scrollHeight;
+        };
+        const typeCmd = (prompt, cmd, done) => {
+            const el = document.createElement('span');
+            el.className = 'rl';
+            log.append(el);
+            lines.push(el);
+            let i = 0;
+            const step = () => {
+                el.innerHTML = `<span class="rp">${prompt}</span> ${cmd.slice(0, i).replace(/&/g, '&amp;').replace(/</g, '&lt;')}<span class="blink-cursor">_</span>`;
+                if (i++ < cmd.length) { keyClick(); later(step, 55 + Math.random() * 70); } else {
+                    el.innerHTML = `<span class="rp">${prompt}</span> ${cmd.replace(/&/g, '&amp;').replace(/</g, '&lt;')}\n`;
+                    later(done, 350);
+                }
+            };
+            step();
+        };
+        const glitch = (n) => { flagEl.style.setProperty('--g', n.toFixed(2)); };
+
+        out('root@0xNULL:~# ./ez-pz.exe', 'dim');
+        later(() => out('[*] spawning shell as root ... done'), 300);
+        later(() => out('[+] uid=0(root) gid=0(root) groups=0(root)', 'ok'), 650);
+        later(() => out('[!] nothing left to prove.', 'warn'), 1000);
+        later(() => typeCmd('root@0xNULL:/#', 'rm -rfv /*', deleteAll), 1500);
+
+        function deleteAll() {
+            const queue = SITE_FILES.map((f) => `removed '/var/www/exo-exe/${f}'`);
+            const DURATION = 5000;            // ms of deleting, whatever the frame rate
+            const t0 = performance.now();
+            let k = 0;
+            const sysLine = () => {
+                const d = SYS_DIRS[Math.floor(Math.random() * SYS_DIRS.length)];
+                const n = SYS_NAMES[Math.floor(Math.random() * SYS_NAMES.length)];
+                return Math.random() < .12 ? `removed directory '${d}/${n.replace(/\..*$/, '')}.d'` : `removed '${d}/${n}'`;
+            };
+            const tick = () => {
+                if (!flagEl) return;
+                const p = Math.min((performance.now() - t0) / DURATION, 1);
+                // starts at one line per frame, ends as a flood
+                const rate = 1 + Math.floor(p * p * 45);
+                for (let r = 0; r < rate; r++) {
+                    out(k < queue.length ? queue[k++] : sysLine(), Math.random() < .04 ? 'warn' : '');
+                }
+                glitch(p);
+                if (!calm && Math.random() < p * .35) {
+                    box.classList.add('jolt');
+                    later(() => box.classList.remove('jolt'), 70);
+                }
+                if (p < 1) requestAnimationFrame(tick); else aftermath();
+            };
+            requestAnimationFrame(tick);
+        }
+
+        function aftermath() {
+            const tail = [
+                ["rm: cannot remove '/proc/1/fd/0': Operation not permitted", 'err'],
+                ["rm: cannot remove '/sys/firmware/efi/efivars': Operation not permitted", 'err'],
+                ["rm: cannot remove '/dev/null': Device or resource busy", 'err'],
+            ];
+            tail.forEach(([t, c], i) => later(() => out(t, c), 120 * i));
+            later(() => out('root@0xNULL:/# ls', ''), 600);
+            later(() => out('bash: /usr/bin/ls: No such file or directory', 'err'), 900);
+            later(() => out('root@0xNULL:/# whoami', ''), 1300);
+            later(() => out('bash: /usr/bin/whoami: No such file or directory', 'err'), 1600);
+            later(() => out('Segmentation fault (core dumped)', 'err'), 2000);
+            later(() => {
+                out('');
+                out('Kernel panic - not syncing: Attempted to kill init! exitcode=0x00007f00', 'panic');
+                out('CPU: 0 PID: 1 Comm: init Tainted: G     D  0x00 #1 exo-exe', 'panic');
+                out('---[ end Kernel panic - not syncing: ez-pz ]---', 'panic');
+                glitch(1);
+            }, 2500);
+            later(() => {
+                powerDown();
+                flagEl.classList.add('crt-off');
+            }, 4200);
+            later(() => {
+                flagPhase = 'dead';
+                document.title = '0x00';
+                flagEl.classList.remove('term-mode');
+                flagEl.innerHTML = `
+                    <div class="reboot">
+                        <p>system halted.</p>
+                        <p class="reboot-key">[ press any key to reboot ]<span class="blink-cursor">_</span></p>
+                    </div>
+                    <button type="button" class="flag-exit">[ esc ] back to site</button>`;
+                flagEl.classList.remove('crt-off');
+                flagEl.style.removeProperty('--g');
+                flagEl.querySelector('.flag-exit').addEventListener('click', (e) => { e.stopPropagation(); closeFlag(); });
+                flagEl.addEventListener('click', reboot);
+            }, 5200);
+        }
+    }
+
+    function reboot() {
+        if (flagPhase !== 'dead') return;
+        flagPhase = 'rebooting';
+        if (flagAC) flagAC.suspend();
+        window.location.href = SITE + 'index.html';
+    }
+
+    function closeFlag() {
+        if (!flagEl) return;
+        const el = flagEl;
+        flagEl = null;
+        flagPhase = '';
+        stopLaugh();
+        if (fxBus) { fxBus.disconnect(); fxBus = null; }
+        if (flagAC) flagAC.suspend();
+        el.classList.remove('show');
+        document.title = prevTitle;
+        document.documentElement.style.overflow = '';
+        setTimeout(() => el.remove(), 1100);
+    }
+
+    document.querySelectorAll('[data-flag]').forEach((b) => {
+        b.addEventListener('click', openFlag);
+        // start downloading the animation as soon as someone shows interest
+        const warm = () => { new Image().src = SITE + 'images/flag/skull-laugh.webp'; };
+        b.addEventListener('pointerenter', warm, { once: true });
+        b.addEventListener('focus', warm, { once: true });
+    });
+    document.addEventListener('keydown', (e) => {
+        if (!flagEl) return;
+        if (e.key === 'Escape') { closeFlag(); return; }
+        if (flagPhase === 'dead') { e.preventDefault(); reboot(); }
+    });
 
     /* --- Reveal on scroll ------------------------------------------------- */
     const revealItems = document.querySelectorAll('.reveal-item');

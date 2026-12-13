@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>exo-exe // Machines</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="page-transition-overlay"></div>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <filter id="torn" x="-4%" y="-4%" width="108%" height="108%">
+            <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="11" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="14"/>
+        </filter>
+        <filter id="rough" x="-4%" y="-8%" width="108%" height="116%">
+            <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/>
+        </filter>
+    </svg>
+
+    <canvas id="matrix-background" aria-hidden="true"></canvas>
+    <button class="sound" id="sound" type="button" aria-pressed="false">[ sound: off ]</button>
+
+    <header class="header">
+        <div class="container">
+            <a href="portfolio.html#home" class="logo" id="header-logo">
+                <span class="logo-text"></span><span class="blink-cursor">_</span>
+            </a>
+            <button class="menu-toggle" aria-label="Toggle navigation menu">
+                <span class="hamburger"></span>
+                <span class="hamburger"></span>
+                <span class="hamburger"></span>
+            </button>
+            <nav class="nav">
+                <ul class="nav-list">
+                    <li><a href="portfolio.html#home" class="nav-link">Home</a></li>
+                    <li><a href="portfolio.html#about" class="nav-link">About</a></li>
+                    <li><a href="portfolio.html#projects" class="nav-link">Projects</a></li>
+                    <li><a href="blog_research.html" class="nav-link">Blog</a></li>
+                    <li><a href="machines.html" class="nav-link current">Machines</a></li>
+                    <li><a href="portfolio.html#contact" class="nav-link">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+<main>
+<section id="machines" class="section-padding">
+  <div class="container">
+    <h2 class="section-title">Machines.pwn()</h2>
+
+    <div class="flyer filter-flyer tilt-r" id="machine-filter" hidden>
+      <span class="tape a"></span>
+      <span class="tape b"></span>
+      <label class="filter-search" for="machine-search">
+        <span class="filter-prompt">$ grep -i</span>
+        <input id="machine-search" type="search" placeholder="name, technique, tag..." autocomplete="off" spellcheck="false">
+      </label>
+      <div class="filter-groups">
+        <div class="filter-group" data-filter="os"><span class="filter-label">OS</span></div>
+        <div class="filter-group" data-filter="difficulty"><span class="filter-label">Difficulty</span></div>
+        <div class="filter-group" data-filter="platform"><span class="filter-label">Platform</span></div>
+      </div>
+      <div class="filter-foot">
+        <label class="filter-sort">sort:
+          <select id="machine-sort">
+            <option value="newest">newest</option>
+            <option value="oldest">oldest</option>
+            <option value="difficulty">difficulty</option>
+            <option value="name">name</option>
+          </select>
+        </label>
+        <span class="filter-count" id="machine-count" aria-live="polite"></span>
+        <button type="button" class="filter-reset" id="machine-reset">reset</button>
+      </div>
+    </div>
+
+    <!-- MACHINE GRID START -->
+
+<div class="machine-grid">
+<p class="machine-empty">No machines rooted yet. Check back soon.</p>
+</div>
+<!-- MACHINE GRID END -->
+
+    <p class="machine-none" id="machine-none" hidden>No machines match that filter. <button type="button" class="filter-reset" data-reset>reset</button></p>
+  </div>
+</section>
+</main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 exo-exe. All rights reserved. // System online.</p>
+            <p class="note-null">0x00 = null byte. End of string.</p>
+        </div>
+    </footer>
+
+
+    <script src="js/script.js"></script>
+</body>
+</html>

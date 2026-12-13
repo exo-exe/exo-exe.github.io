@@ -43,6 +43,7 @@
                     <li><a href="../portfolio.html#about" class="nav-link">About</a></li>
                     <li><a href="../portfolio.html#projects" class="nav-link">Projects</a></li>
                     <li><a href="../blog_research.html" class="nav-link current">Blog</a></li>
+                    <li><a href="../machines.html" class="nav-link">Machines</a></li>
                     <li><a href="../portfolio.html#contact" class="nav-link">Contact</a></li>
                 </ul>
             </nav>
@@ -196,9 +197,25 @@
 <li>Copy <code>posts/_template.html</code> and give it a new name (no leading <code>_</code>), e.g. <code>posts/my-new-lab.html</code>.</li>
 <li>Fill in the three tags at the top: <code>post-title</code>, <code>post-date</code> (YYYY-MM-DD) and <code>post-description</code> (the text shown on the card).</li>
 <li>Write the post inside <code>&lt;div class=&quot;post-body&quot;&gt;</code>.</li>
-<li>Push it. The <strong>Update Blog.archive()</strong> GitHub Action (<code>.github/workflows/update-blog.yml</code>) runs <code>scripts/update-blog.js</code>, which rebuilds the cards in <code>blog_research.html</code>, newest first.</li>
+<li>Push it. The <strong>Update site cards</strong> GitHub Action (<code>.github/workflows/update-site.yml</code>) runs <code>scripts/update-site.js</code>, which rebuilds the cards in <code>blog_research.html</code>, newest first.</li>
 </ol>
-<p>To rebuild the cards locally instead, run <code>node scripts/update-blog.js</code>.</p>
+<h2>Adding a Machine Write-up</h2>
+<p>Every <code>.html</code> file in <code>machines/</code> is one machine on the Machines.pwn() page (<code>machines.html</code>).</p>
+<ol>
+<li>Copy <code>machines/_template.html</code> and give it a new name (no leading <code>_</code>), e.g. <code>machines/lame.html</code>.</li>
+<li>Fill in the <code>machine-*</code> tags at the top: name, platform, OS, difficulty (Easy / Medium / Hard / Insane), date rooted (YYYY-MM-DD), tags (comma separated) and the card description. The page's title, date and info sheet fill themselves in from these tags.</li>
+<li>Write the write-up inside <code>&lt;div class=&quot;post-body&quot;&gt;</code>.</li>
+<li>Push it. The same Action rebuilds the machine cards, and the OS / difficulty / platform filters pick up any new values automatically.</li>
+</ol>
+<p>Only publish write-ups for retired machines, in line with the HackTheBox rules.</p>
+<p>To rebuild all cards locally, run <code>node scripts/update-site.js</code>.</p>
+<ol start="9">
+<li><strong>flag.txt</strong></li>
+</ol>
+<ul>
+<li><strong>Location</strong>: portfolio.html (About section, <code>~/loot</code> listing) or type <code>cat flag.txt</code> in the hero terminal.</li>
+<li><strong>Result</strong>: The site fades to black and an ASCII skull laughs <code>ez-pz.exe</code> on a loop with an 8-bit laugh. To use a different laugh, save it as <code>audio/ez-pz-laugh.mp3</code>.</li>
+</ul>
 <h2>Tech Stack</h2>
 <ul>
 <li>HTML 5</li>

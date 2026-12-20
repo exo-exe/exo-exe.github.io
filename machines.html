@@ -80,6 +80,96 @@
     <!-- MACHINE GRID START -->
 
 <div class="machine-grid">
+<div class="machine-card" data-name="soulmate" data-os="Linux" data-difficulty="Easy" data-platform="HackTheBox" data-date="2026-11-09" data-rank="1" data-tags="nmap ffuf vhost crushftp cve-2025-31161 file-upload erlang cve-2025-32433">
+  <span class="pwned-stamp">Rooted</span>
+  <h3 class="machine-name">Soulmate</h3>
+  <div class="machine-chips"><span class="chip">Linux</span> <span class="chip diff diff-easy">Easy</span> <span class="chip">HackTheBox</span></div>
+  <p class="machine-date">Rooted: 9th November 2026</p>
+  <p class="machine-description">CVE-2025-31161 in CrushFTP gives admin, a PHP shell via the web root share, hardcoded creds for ben, and an Erlang SSH shell as root.</p>
+  <p class="machine-tags"><span>#nmap</span> <span>#ffuf</span> <span>#vhost</span> <span>#crushftp</span> <span>#cve-2025-31161</span> <span>#file-upload</span> <span>#erlang</span> <span>#cve-2025-32433</span></p>
+  <a href="machines/soulmate.html" class="project-link">Read.more()</a>
+</div>
+
+<div class="machine-card" data-name="bountyhunter" data-os="Linux" data-difficulty="Easy" data-platform="HackTheBox" data-date="2026-11-02" data-rank="1" data-tags="nmap burpsuite xxe php-filter password-reuse sudo python-eval">
+  <span class="pwned-stamp">Rooted</span>
+  <h3 class="machine-name">BountyHunter</h3>
+  <div class="machine-chips"><span class="chip">Linux</span> <span class="chip diff diff-easy">Easy</span> <span class="chip">HackTheBox</span></div>
+  <p class="machine-date">Rooted: 2nd November 2026</p>
+  <p class="machine-description">A bug bounty tracker that parses XML, leaking database creds via XXE; a sudo ticket validator that eval()s input gives root.</p>
+  <p class="machine-tags"><span>#nmap</span> <span>#burpsuite</span> <span>#xxe</span> <span>#php-filter</span> <span>#password-reuse</span> <span>#sudo</span> <span>#python-eval</span></p>
+  <a href="machines/bountyhunter.html" class="project-link">Read.more()</a>
+</div>
+
+<div class="machine-card" data-name="friendzone" data-os="Linux" data-difficulty="Easy" data-platform="HackTheBox" data-date="2026-11-02" data-rank="1" data-tags="nmap dns zone-transfer smb lfi pspy cron python-library-hijack">
+  <span class="pwned-stamp">Rooted</span>
+  <h3 class="machine-name">FriendZone</h3>
+  <div class="machine-chips"><span class="chip">Linux</span> <span class="chip diff diff-easy">Easy</span> <span class="chip">HackTheBox</span></div>
+  <p class="machine-date">Rooted: 2nd November 2026</p>
+  <p class="machine-description">DNS zone transfer and guest SMB lead to an admin panel LFI; a world-writable os.py imported by a root cron job gives root.</p>
+  <p class="machine-tags"><span>#nmap</span> <span>#dns</span> <span>#zone-transfer</span> <span>#smb</span> <span>#lfi</span> <span>#pspy</span> <span>#cron</span> <span>#python-library-hijack</span></p>
+  <a href="machines/friendzone.html" class="project-link">Read.more()</a>
+</div>
+
+<div class="machine-card" data-name="goodgames" data-os="Linux" data-difficulty="Easy" data-platform="HackTheBox" data-date="2026-11-02" data-rank="1" data-tags="nmap sqlmap sqli hashcat vhost ssti jinja2 docker suid">
+  <span class="pwned-stamp">Rooted</span>
+  <h3 class="machine-name">GoodGames</h3>
+  <div class="machine-chips"><span class="chip">Linux</span> <span class="chip diff diff-easy">Easy</span> <span class="chip">HackTheBox</span></div>
+  <p class="machine-date">Rooted: 2nd November 2026</p>
+  <p class="machine-description">SQL injection gives the admin hash, SSTI on an internal Flask dashboard gives a container shell, and a shared home mount breaks out to root.</p>
+  <p class="machine-tags"><span>#nmap</span> <span>#sqlmap</span> <span>#sqli</span> <span>#hashcat</span> <span>#vhost</span> <span>#ssti</span> <span>#jinja2</span> <span>#docker</span> <span>#suid</span></p>
+  <a href="machines/goodgames.html" class="project-link">Read.more()</a>
+</div>
+
+<div class="machine-card" data-name="lacasadepapel" data-os="Linux" data-difficulty="Easy" data-platform="HackTheBox" data-date="2026-11-02" data-rank="1" data-tags="nmap vsftpd backdoor psy-shell openssl client-certificate path-traversal supervisord">
+  <span class="pwned-stamp">Rooted</span>
+  <h3 class="machine-name">LaCasaDePapel</h3>
+  <div class="machine-chips"><span class="chip">Linux</span> <span class="chip diff diff-easy">Easy</span> <span class="chip">HackTheBox</span></div>
+  <p class="machine-date">Rooted: 2nd November 2026</p>
+  <p class="machine-description">The vsftpd 2.3.4 backdoor gives a PHP shell to read a CA key; a forged client cert, path traversal and a writable supervisord config lead to root.</p>
+  <p class="machine-tags"><span>#nmap</span> <span>#vsftpd</span> <span>#backdoor</span> <span>#psy-shell</span> <span>#openssl</span> <span>#client-certificate</span> <span>#path-traversal</span> <span>#supervisord</span></p>
+  <a href="machines/lacasadepapel.html" class="project-link">Read.more()</a>
+</div>
+
+<div class="machine-card" data-name="tabby" data-os="Linux" data-difficulty="Easy" data-platform="HackTheBox" data-date="2026-11-02" data-rank="1" data-tags="nmap lfi tomcat war zip2john password-reuse lxd">
+  <span class="pwned-stamp">Rooted</span>
+  <h3 class="machine-name">Tabby</h3>
+  <div class="machine-chips"><span class="chip">Linux</span> <span class="chip diff diff-easy">Easy</span> <span class="chip">HackTheBox</span></div>
+  <p class="machine-date">Rooted: 2nd November 2026</p>
+  <p class="machine-description">An LFI leaks tomcat-users.xml, the manager-script role deploys a WAR shell, a cracked backup gives ash, and lxd gives root.</p>
+  <p class="machine-tags"><span>#nmap</span> <span>#lfi</span> <span>#tomcat</span> <span>#war</span> <span>#zip2john</span> <span>#password-reuse</span> <span>#lxd</span></p>
+  <a href="machines/tabby.html" class="project-link">Read.more()</a>
+</div>
+
+<div class="machine-card" data-name="broker" data-os="Linux" data-difficulty="Easy" data-platform="HackTheBox" data-date="2026-08-30" data-rank="1" data-tags="nmap activemq cve-2023-46604 openwire rce sudo nginx webdav">
+  <span class="pwned-stamp">Rooted</span>
+  <h3 class="machine-name">Broker</h3>
+  <div class="machine-chips"><span class="chip">Linux</span> <span class="chip diff diff-easy">Easy</span> <span class="chip">HackTheBox</span></div>
+  <p class="machine-date">Rooted: 30th August 2026</p>
+  <p class="machine-description">Apache ActiveMQ 5.15.15 is vulnerable to CVE-2023-46604 RCE; sudo rights on nginx let us serve and write the whole filesystem as root.</p>
+  <p class="machine-tags"><span>#nmap</span> <span>#activemq</span> <span>#cve-2023-46604</span> <span>#openwire</span> <span>#rce</span> <span>#sudo</span> <span>#nginx</span> <span>#webdav</span></p>
+  <a href="machines/broker.html" class="project-link">Read.more()</a>
+</div>
+
+<div class="machine-card" data-name="base" data-os="Linux" data-difficulty="Very Easy" data-platform="HackTheBox" data-date="2026-07-30" data-rank="0" data-tags="nmap gobuster swap-file strcmp type-juggling file-upload sudo find">
+  <span class="pwned-stamp">Rooted</span>
+  <h3 class="machine-name">Base</h3>
+  <div class="machine-chips"><span class="chip">Linux</span> <span class="chip diff diff-very-easy">Very Easy</span> <span class="chip">HackTheBox</span></div>
+  <p class="machine-date">Rooted: 30th July 2026</p>
+  <p class="machine-description">Starting Point Tier 2. A .swp file exposes login code, PHP strcmp type juggling bypasses it, an upload gives a shell, and sudo find gives root.</p>
+  <p class="machine-tags"><span>#nmap</span> <span>#gobuster</span> <span>#swap-file</span> <span>#strcmp</span> <span>#type-juggling</span> <span>#file-upload</span> <span>#sudo</span> <span>#find</span></p>
+  <a href="machines/base.html" class="project-link">Read.more()</a>
+</div>
+
+<div class="machine-card" data-name="included" data-os="Linux" data-difficulty="Very Easy" data-platform="HackTheBox" data-date="2026-07-30" data-rank="0" data-tags="nmap burpsuite lfi tftp udp password-reuse lxd">
+  <span class="pwned-stamp">Rooted</span>
+  <h3 class="machine-name">Included</h3>
+  <div class="machine-chips"><span class="chip">Linux</span> <span class="chip diff diff-very-easy">Very Easy</span> <span class="chip">HackTheBox</span></div>
+  <p class="machine-date">Rooted: 30th July 2026</p>
+  <p class="machine-description">Starting Point Tier 2. An unfiltered include() and open TFTP give a shell, a stray .htpasswd gives mike, and lxd gives root.</p>
+  <p class="machine-tags"><span>#nmap</span> <span>#burpsuite</span> <span>#lfi</span> <span>#tftp</span> <span>#udp</span> <span>#password-reuse</span> <span>#lxd</span></p>
+  <a href="machines/included.html" class="project-link">Read.more()</a>
+</div>
+
 <div class="machine-card" data-name="oopsie" data-os="Linux" data-difficulty="Very Easy" data-platform="HackTheBox" data-date="2026-02-21" data-rank="0" data-tags="nmap burpsuite gobuster idor cookie-tampering file-upload suid path-hijack">
   <span class="pwned-stamp">Rooted</span>
   <h3 class="machine-name">Oopsie</h3>
@@ -88,6 +178,16 @@
   <p class="machine-description">Starting Point Tier 2. Guest login, IDOR and cookie tampering lead to a PHP shell; credential reuse and a SUID binary finish it.</p>
   <p class="machine-tags"><span>#nmap</span> <span>#burpsuite</span> <span>#gobuster</span> <span>#idor</span> <span>#cookie-tampering</span> <span>#file-upload</span> <span>#suid</span> <span>#path-hijack</span></p>
   <a href="machines/oopsie.html" class="project-link">Read.more()</a>
+</div>
+
+<div class="machine-card" data-name="vaccine" data-os="Linux" data-difficulty="Very Easy" data-platform="HackTheBox" data-date="2026-02-21" data-rank="0" data-tags="nmap ftp zip2john hashcat sqli sqlmap postgresql sudo vi">
+  <span class="pwned-stamp">Rooted</span>
+  <h3 class="machine-name">Vaccine</h3>
+  <div class="machine-chips"><span class="chip">Linux</span> <span class="chip diff diff-very-easy">Very Easy</span> <span class="chip">HackTheBox</span></div>
+  <p class="machine-date">Rooted: 21st February 2026</p>
+  <p class="machine-description">Starting Point Tier 2. A cracked backup leaks the login hash, SQLi gives a postgres shell, and sudo vi escapes to root.</p>
+  <p class="machine-tags"><span>#nmap</span> <span>#ftp</span> <span>#zip2john</span> <span>#hashcat</span> <span>#sqli</span> <span>#sqlmap</span> <span>#postgresql</span> <span>#sudo</span> <span>#vi</span></p>
+  <a href="machines/vaccine.html" class="project-link">Read.more()</a>
 </div>
 
 <div class="machine-card" data-name="responder" data-os="Windows" data-difficulty="Very Easy" data-platform="HackTheBox" data-date="2025-07-29" data-rank="0" data-tags="nmap lfi rfi responder ntlm john evil-winrm">

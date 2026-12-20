@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="machine-name" content="BountyHunter">
+    <meta name="machine-platform" content="HackTheBox">
+    <meta name="machine-os" content="Linux">
+    <meta name="machine-difficulty" content="Easy">
+    <meta name="machine-date" content="2026-11-02">
+    <meta name="machine-tags" content="nmap, burpsuite, xxe, php-filter, password-reuse, sudo, python-eval">
+    <meta name="machine-description" content="A bug bounty tracker that parses XML, leaking database creds via XXE; a sudo ticket validator that eval()s input gives root.">
+    <title>exo-exe // BountyHunter</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div id="page-transition-overlay"></div>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <filter id="torn" x="-4%" y="-4%" width="108%" height="108%">
+            <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="11" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="14"/>
+        </filter>
+        <filter id="rough" x="-4%" y="-8%" width="108%" height="116%">
+            <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/>
+        </filter>
+    </svg>
+
+    <canvas id="matrix-background" aria-hidden="true"></canvas>
+    <button class="sound" id="sound" type="button" aria-pressed="false">[ sound: off ]</button>
+
+    <header class="header">
+        <div class="container">
+            <a href="../portfolio.html#home" class="logo" id="header-logo">
+                <span class="logo-text"></span><span class="blink-cursor">_</span>
+            </a>
+            <button class="menu-toggle" aria-label="Toggle navigation menu">
+                <span class="hamburger"></span>
+                <span class="hamburger"></span>
+                <span class="hamburger"></span>
+            </button>
+            <nav class="nav">
+                <ul class="nav-list">
+                    <li><a href="../portfolio.html#home" class="nav-link">Home</a></li>
+                    <li><a href="../portfolio.html#about" class="nav-link">About</a></li>
+                    <li><a href="../portfolio.html#projects" class="nav-link">Projects</a></li>
+                    <li><a href="../blog_research.html" class="nav-link">Blog</a></li>
+                    <li><a href="../machines.html" class="nav-link current">Machines</a></li>
+                    <li><a href="../portfolio.html#contact" class="nav-link">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="section-padding">
+        <div class="container post-container">
+            <a href="../machines.html" class="post-back">$ cd ../Machines.pwn()</a>
+
+            <article class="flyer post-flyer">
+                <span class="tape a"></span>
+                <span class="tape b"></span>
+
+                <span class="pwned-stamp big">Rooted</span>
+                <header class="post-head">
+                    <h1 class="post-title" data-m="name">BountyHunter</h1>
+                    <p class="post-subtitle">XXE in a bug report form to leak creds, then a sudo Python eval() to root</p>
+                    <div class="post-meta">
+                        <p class="stamp" data-m="date">Rooted 2nd November 2026</p>
+                    </div>
+                    <dl class="machine-info">
+                        <div><dt>Platform</dt><dd data-m="platform">HackTheBox</dd></div>
+                        <div><dt>OS</dt><dd data-m="os">Linux</dd></div>
+                        <div><dt>Difficulty</dt><dd data-m="difficulty"><span class="chip diff diff-easy">Easy</span></dd></div>
+                        <div><dt>Tags</dt><dd data-m="tags">nmap, burpsuite, xxe, php-filter, password-reuse, sudo, python-eval</dd></div>
+                    </dl>
+                </header>
+
+                <div class="post-body">
+                    <h2>Summary</h2>
+                    <p>The bounty report form sends its data as Base64 encoded XML, and the server parses it with external entities enabled. XXE with the <code>php://filter</code> wrapper leaked <code>db.php</code>, and its password was reused for SSH as <code>development</code>. That user can run a Skytrain ticket validator as root, and it passes part of the ticket to Python's <code>eval()</code>, so a crafted ticket spawns a root shell.</p>
+                    <h2>Enumeration</h2>
+                    <p>Starting with a full TCP scan of the target:</p>
+                    <pre><code>nmap -sT -sV -sC -p0- -T4 10.129.95.166 -oA BountyHunter
+</code></pre>
+                    <img src="../images/machines/bountyhunter/bountyhunter-01.webp" alt="BountyHunter screenshot 1" loading="lazy">
+                    <table>
+                    <thead>
+                    <tr>
+                    <th style="text-align: right;">Port</th>
+                    <th>Service</th>
+                    <th>Version</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                    <td style="text-align: right;">22</td>
+                    <td>SSH</td>
+                    <td>OpenSSH 8.2p1</td>
+                    </tr>
+                    <tr>
+                    <td style="text-align: right;">80</td>
+                    <td>HTTP</td>
+                    <td>Apache 2.4.41</td>
+                    </tr>
+                    </tbody>
+                    </table>
+                    <p>Only SSH and a web server, so the website is the way in. The landing page is a bounty hunting team site:</p>
+                    <img src="../images/machines/bountyhunter/bountyhunter-02.webp" alt="BountyHunter screenshot 2" loading="lazy">
+                    <p>Wappalyzer shows Apache on Ubuntu with jQuery and Bootstrap, so a PHP site:</p>
+                    <img src="../images/machines/bountyhunter/bountyhunter-03.webp" alt="BountyHunter screenshot 3" loading="lazy">
+                    <p>The Portal link goes to <code>/portal.php</code>, which says the portal is under development and points to a bounty tracker at <code>/log_submit.php</code>:</p>
+                    <img src="../images/machines/bountyhunter/bountyhunter-04.webp" alt="BountyHunter screenshot 4" loading="lazy">
+                    <p>The Bounty Report System form takes a title, CWE, CVSS score and reward and submits them to the server:</p>
+                    <img src="../images/machines/bountyhunter/bountyhunter-05.webp" alt="BountyHunter screenshot 5" loading="lazy">
+                    <h2>Foothold</h2>
+                    <h3>Intercepting the report</h3>
+                    <p>Submitting a test report through Burp shows the form doesn't post the fields directly. It sends a single <code>data=</code> parameter to <code>/tracker_diRbPr00f314.php</code>:</p>
+                    <img src="../images/machines/bountyhunter/bountyhunter-06.webp" alt="BountyHunter screenshot 6" loading="lazy">
+                    <p>URL decoding and then Base64 decoding the parameter reveals that the report is built as XML before being sent:</p>
+                    <img src="../images/machines/bountyhunter/bountyhunter-07.webp" alt="BountyHunter screenshot 7" loading="lazy">
+                    <p>Changing the values and re-encoding them returns a 200 and the server reflects them back, so the server is parsing whatever XML we send:</p>
+                    <img src="../images/machines/bountyhunter/bountyhunter-08.webp" alt="BountyHunter screenshot 8" loading="lazy">
+                    <img src="../images/machines/bountyhunter/bountyhunter-09.webp" alt="BountyHunter screenshot 9" loading="lazy">
+                    <h3>XXE injection</h3>
+                    <p>Because the server parses our XML, it may be vulnerable to XML External Entity (XXE) injection. We add a <code>DOCTYPE</code> declaring an external entity that points at a local file, and place the entity in one of the reflected fields. The payload then needs Base64 and URL encoding before it goes into <code>data=</code>:</p>
+                    <img src="../images/machines/bountyhunter/bountyhunter-10.webp" alt="BountyHunter screenshot 10" loading="lazy">
+                    <pre><code>&lt;?xml  version=&quot;1.0&quot; encoding=&quot;ISO-8859-1&quot;?&gt;
+&lt;!DOCTYPE data [
+&lt;!ENTITY file SYSTEM &quot;file:///etc/passwd&quot;&gt; ]&gt;
+&lt;bugreport&gt;
+&lt;title&gt;test&lt;/title&gt;
+  &lt;cwe&gt;test&lt;/cwe&gt;
+  &lt;cvss&gt;test&lt;/cvss&gt;
+  &lt;reward&gt;&amp;file;&lt;/reward&gt;
+&lt;/bugreport&gt;
+</code></pre>
+                    <p>The response contains <code>/etc/passwd</code>, confirming XXE. It also shows a local user called <code>development</code>:</p>
+                    <img src="../images/machines/bountyhunter/bountyhunter-11.webp" alt="BountyHunter screenshot 11" loading="lazy">
+                    <h3>Reading the database config</h3>
+                    <p>PHP files are executed rather than displayed, so to read source code we use the <code>php://filter</code> wrapper to Base64 encode the file before it is returned. Directory brute forcing finds a <code>db.php</code> in the web root, so we target that:</p>
+                    <img src="../images/machines/bountyhunter/bountyhunter-12.webp" alt="BountyHunter screenshot 12" loading="lazy">
+                    <p>Decoding the returned Base64 gives the database credentials:</p>
+                    <img src="../images/machines/bountyhunter/bountyhunter-13.webp" alt="BountyHunter screenshot 13" loading="lazy">
+                    <pre><code>$dbusername = &quot;admin&quot;;
+$dbpassword = &quot;m19RoAU0hP41A1sTsq6K&quot;;
+</code></pre>
+                    <h3>SSH as development</h3>
+                    <p>The login system was never finished, so these credentials aren't used by the site. They are worth trying against the only real user on the box, though. The password is reused, and we can SSH in as <code>development</code>:</p>
+                    <pre><code>ssh development@10.129.95.166
+</code></pre>
+                    <img src="../images/machines/bountyhunter/bountyhunter-14.webp" alt="BountyHunter screenshot 14" loading="lazy">
+                    <h2>Privilege Escalation</h2>
+                    <p>The home directory has a <code>contract.txt</code> from John. It mentions an internal tool from Skytrain Inc that has been failing to validate tickets, and says permissions have been set up for us to test it:</p>
+                    <img src="../images/machines/bountyhunter/bountyhunter-15.webp" alt="BountyHunter screenshot 15" loading="lazy">
+                    <p><code>sudo -l</code> shows we can run that tool as root with no password:</p>
+                    <img src="../images/machines/bountyhunter/bountyhunter-16.webp" alt="BountyHunter screenshot 16" loading="lazy">
+                    <pre><code>(root) NOPASSWD: /usr/bin/python3.8 /opt/skytrain_inc/ticketValidator.py
+</code></pre>
+                    <p>We can read the script but not edit it:</p>
+                    <img src="../images/machines/bountyhunter/bountyhunter-17.webp" alt="BountyHunter screenshot 17" loading="lazy">
+                    <p>Reading through it, the validator:</p>
+                    <ul>
+                    <li>only opens files ending in <code>.md</code></li>
+                    <li>expects line 1 to start with <code># Skytrain Inc</code> and line 2 with <code>## Ticket to</code></li>
+                    <li>looks for a <code>__Ticket Code:__</code> line, then reads the line after it</li>
+                    <li>checks that line starts with <code>**</code> and that the number before the first <code>+</code> leaves a remainder of 4 when divided by 7</li>
+                    <li>then passes the whole line to <code>eval()</code></li>
+                    </ul>
+                    <p><code>eval()</code> runs whatever Python is on that line as root. We just need a ticket that passes the checks first. 179 % 7 = 4, so a ticket code starting with <code>179+</code> gets us to <code>eval()</code>, and anything after it is executed.</p>
+                    <p>We create the ticket in <code>/tmp</code>:</p>
+                    <pre><code># Skytrain Inc
+## Ticket to Mars
+__Ticket Code:__
+**179+ 25 == 204 and __import__('os').system('/bin/bash') == True
+</code></pre>
+                    <img src="../images/machines/bountyhunter/bountyhunter-18.webp" alt="BountyHunter screenshot 18" loading="lazy">
+                    <p>Then run the validator with sudo and give it the path to our ticket:</p>
+                    <pre><code>sudo /usr/bin/python3.8 /opt/skytrain_inc/ticketValidator.py
+/tmp/f.md
+</code></pre>
+                    <img src="../images/machines/bountyhunter/bountyhunter-19.webp" alt="BountyHunter screenshot 19" loading="lazy">
+                    <p><code>eval()</code> evaluates <code>179+25 == 204</code>, which is true, then runs <code>os.system('/bin/bash')</code> as root and drops us into a root shell:</p>
+                    <img src="../images/machines/bountyhunter/bountyhunter-20.webp" alt="BountyHunter screenshot 20" loading="lazy">
+                    <h2>Flags</h2>
+                    <p>user.txt and root.txt captured (values not published).</p>
+                    <h2>Lessons &amp; Mitigations</h2>
+                    <p>Two lessons from this one. Always decode what a form is really sending, because the Base64 blob was hiding XML. And any script that reaches <code>eval()</code> with user input is code execution; the validation checks just had to be satisfied first.</p>
+                    <ul>
+                        <li>Disable external entity and DTD processing in the XML parser (e.g. <code>libxml_disable_entity_loader</code> / <code>LIBXML_NONET</code>).</li>
+                        <li>Don't reuse database passwords for system accounts.</li>
+                        <li>Never pass user-controlled data to <code>eval()</code>; parse the value explicitly instead.</li>
+                    </ul>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 exo-exe. All rights reserved. // System online.</p>
+            <p class="note-null">0x00 = null byte. End of string.</p>
+        </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+</body>
+</html>

@@ -792,6 +792,7 @@ main, footer { position: relative; z-index: 1; }
     text-transform: uppercase;
 }
 .chip.diff { color: var(--bone); border-color: transparent; }
+.diff-veryeasy, .diff-very-easy { background: #3f6b4f; }
 .diff-easy { background: var(--cold); }
 .diff-medium { background: #8a6d1f; }
 .diff-hard { background: var(--oxblood); }

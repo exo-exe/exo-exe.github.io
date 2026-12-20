@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="machine-name" content="Appointment">
+    <meta name="machine-platform" content="HackTheBox">
+    <meta name="machine-os" content="Linux">
+    <meta name="machine-difficulty" content="Very Easy">
+    <meta name="machine-date" content="2025-07-27">
+    <meta name="machine-tags" content="nmap, gobuster, sqli, web">
+    <meta name="machine-description" content="Starting Point Tier 1. A PHP login page that can be bypassed with a classic SQL injection.">
+    <title>exo-exe // Appointment</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div id="page-transition-overlay"></div>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <filter id="torn" x="-4%" y="-4%" width="108%" height="108%">
+            <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="11" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="14"/>
+        </filter>
+        <filter id="rough" x="-4%" y="-8%" width="108%" height="116%">
+            <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/>
+        </filter>
+    </svg>
+
+    <canvas id="matrix-background" aria-hidden="true"></canvas>
+    <button class="sound" id="sound" type="button" aria-pressed="false">[ sound: off ]</button>
+
+    <header class="header">
+        <div class="container">
+            <a href="../portfolio.html#home" class="logo" id="header-logo">
+                <span class="logo-text"></span><span class="blink-cursor">_</span>
+            </a>
+            <button class="menu-toggle" aria-label="Toggle navigation menu">
+                <span class="hamburger"></span>
+                <span class="hamburger"></span>
+                <span class="hamburger"></span>
+            </button>
+            <nav class="nav">
+                <ul class="nav-list">
+                    <li><a href="../portfolio.html#home" class="nav-link">Home</a></li>
+                    <li><a href="../portfolio.html#about" class="nav-link">About</a></li>
+                    <li><a href="../portfolio.html#projects" class="nav-link">Projects</a></li>
+                    <li><a href="../blog_research.html" class="nav-link">Blog</a></li>
+                    <li><a href="../machines.html" class="nav-link current">Machines</a></li>
+                    <li><a href="../portfolio.html#contact" class="nav-link">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="section-padding">
+        <div class="container post-container">
+            <a href="../machines.html" class="post-back">$ cd ../Machines.pwn()</a>
+
+            <article class="flyer post-flyer">
+                <span class="tape a"></span>
+                <span class="tape b"></span>
+
+                <span class="pwned-stamp big">Rooted</span>
+                <header class="post-head">
+                    <h1 class="post-title" data-m="name">Appointment</h1>
+                    <p class="post-subtitle">SQL injection to bypass a login form</p>
+                    <div class="post-meta">
+                        <p class="stamp" data-m="date">Rooted 27th July 2025</p>
+                    </div>
+                    <dl class="machine-info">
+                        <div><dt>Platform</dt><dd data-m="platform">HackTheBox</dd></div>
+                        <div><dt>OS</dt><dd data-m="os">Linux</dd></div>
+                        <div><dt>Difficulty</dt><dd data-m="difficulty"><span class="chip diff diff-veryeasy">Very Easy</span></dd></div>
+                        <div><dt>Tags</dt><dd data-m="tags">nmap, gobuster, sqli, web</dd></div>
+                    </dl>
+                </header>
+
+                <div class="post-body">
+                    <h2>Summary</h2>
+                    <p>Port 80 hosted a PHP login page. Gobuster found nothing more useful, but entering <code>admin'#</code> as the username commented out the password check in the SQL query and logged in as admin.</p>
+                    <h2>Enumeration</h2>
+                    <p>We can use NMAP to scan the network:</p>
+                    <pre><code>nmap -p- --min-rate=1000 -sV 10.129.124.57
+</code></pre>
+                    <p>Network Scan Results:</p>
+                    <pre><code>Starting Nmap 7.95 ( https://nmap.org ) at 2025-07-27 18:46 BST
+Nmap scan report for 10.129.124.57
+Host is up (0.021s latency).
+Not shown: 65534 closed tcp ports (reset)
+PORT   STATE SERVICE VERSION
+80/tcp open  http    Apache httpd 2.4.38
+Service Info: Host: 127.0.0.1
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 74.44 seconds
+</code></pre>
+                    <p>We can see an Apache webserver running on Port 80 so we can investigate this and see what we find.</p>
+                    <p>This takes us to a login page where we would need to enter a username and password. There is a Forgot Password button but it doesn't work. Based on previous rooms there's a couple of things we could do such as using GoBuster.</p>
+                    <p>We will start off using a basic GoBuster command to try and find some interesting directories that may be useful to us:</p>
+                    <pre><code>gobuster dir -w /usr/share/wordlists/dirb/common.txt -u 10.129.124.57
+</code></pre>
+                    <p>It outputs the following:</p>
+                    <pre><code>===============================================================
+Gobuster v3.6
+by OJ Reeves (@TheColonial) &amp; Christian Mehlmauer (@firefart)
+===============================================================
+[+] Url:                     http://10.129.124.57
+[+] Method:                  GET
+[+] Threads:                 10
+[+] Wordlist:                /usr/share/wordlists/dirb/common.txt
+[+] Negative Status codes:   404
+[+] User Agent:              gobuster/3.6
+[+] Timeout:                 10s
+===============================================================
+Starting gobuster in directory enumeration mode
+===============================================================
+/.hta                 (Status: 403) [Size: 278]
+/.htaccess            (Status: 403) [Size: 278]
+/.htpasswd            (Status: 403) [Size: 278]
+/css                  (Status: 301) [Size: 312] [--&gt; http://10.129.124.57/css/]
+/fonts                (Status: 301) [Size: 314] [--&gt; http://10.129.124.57/fonts/]
+/images               (Status: 301) [Size: 315] [--&gt; http://10.129.124.57/images/]
+/index.php            (Status: 200) [Size: 4896]
+/js                   (Status: 301) [Size: 311] [--&gt; http://10.129.124.57/js/]
+/server-status        (Status: 403) [Size: 278]
+/vendor               (Status: 301) [Size: 315] [--&gt; http://10.129.124.57/vendor/]
+Progress: 4614 / 4615 (99.98%)
+===============================================================
+Finished
+===============================================================
+</code></pre>
+                    <p>Status Code 200 is useful to us particularly and we can see an index.php which may lead to another page but its likely it wont. Since we didn't find anything useful, we will need to try some default credentials.</p>
+                    <h2>Foothold</h2>
+                    <p>By using SQL Injection we are able to enter the guessed username which we picked:</p>
+                    <pre><code>Username: admin'#
+</code></pre>
+                    <p>If this account didnt work we could try accounts until we got one that hit correctly. This allows us to enter any password we want as the SQL script will approve any password that we give it.</p>
+                    <pre><code>Password:aaa123
+</code></pre>
+                    <p>This gives us access to the flag:</p>
+                    <pre><code>### Congratulations!
+
+
+
+#### Your flag is: [flag redacted]
+</code></pre>
+                    <h2>Flags</h2>
+                    <p>Flag captured (values not published).</p>
+                    <h2>Lessons &amp; Mitigations</h2>
+                    <p>I need to do more research on how SQL works and understand the language better. Yes there are online resources and small cheat codes on how to SQL inject but it cant beat actually understanding it.</p>
+                    <ul>
+                        <li>Use parameterised queries / prepared statements for all database access.</li>
+                        <li>Validate input and avoid building SQL strings from user input.</li>
+                    </ul>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 exo-exe. All rights reserved. // System online.</p>
+            <p class="note-null">0x00 = null byte. End of string.</p>
+        </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+</body>
+</html>

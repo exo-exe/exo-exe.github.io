@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="machine-name" content="Fawn">
+    <meta name="machine-platform" content="HackTheBox">
+    <meta name="machine-os" content="Linux">
+    <meta name="machine-difficulty" content="Very Easy">
+    <meta name="machine-date" content="2025-07-26">
+    <meta name="machine-tags" content="nmap, ftp, anonymous-login">
+    <meta name="machine-description" content="Starting Point Tier 0. A vsftpd server that accepts anonymous logins and hands over the flag.">
+    <title>exo-exe // Fawn</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div id="page-transition-overlay"></div>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <filter id="torn" x="-4%" y="-4%" width="108%" height="108%">
+            <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="11" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="14"/>
+        </filter>
+        <filter id="rough" x="-4%" y="-8%" width="108%" height="116%">
+            <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/>
+        </filter>
+    </svg>
+
+    <canvas id="matrix-background" aria-hidden="true"></canvas>
+    <button class="sound" id="sound" type="button" aria-pressed="false">[ sound: off ]</button>
+
+    <header class="header">
+        <div class="container">
+            <a href="../portfolio.html#home" class="logo" id="header-logo">
+                <span class="logo-text"></span><span class="blink-cursor">_</span>
+            </a>
+            <button class="menu-toggle" aria-label="Toggle navigation menu">
+                <span class="hamburger"></span>
+                <span class="hamburger"></span>
+                <span class="hamburger"></span>
+            </button>
+            <nav class="nav">
+                <ul class="nav-list">
+                    <li><a href="../portfolio.html#home" class="nav-link">Home</a></li>
+                    <li><a href="../portfolio.html#about" class="nav-link">About</a></li>
+                    <li><a href="../portfolio.html#projects" class="nav-link">Projects</a></li>
+                    <li><a href="../blog_research.html" class="nav-link">Blog</a></li>
+                    <li><a href="../machines.html" class="nav-link current">Machines</a></li>
+                    <li><a href="../portfolio.html#contact" class="nav-link">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="section-padding">
+        <div class="container post-container">
+            <a href="../machines.html" class="post-back">$ cd ../Machines.pwn()</a>
+
+            <article class="flyer post-flyer">
+                <span class="tape a"></span>
+                <span class="tape b"></span>
+
+                <span class="pwned-stamp big">Rooted</span>
+                <header class="post-head">
+                    <h1 class="post-title" data-m="name">Fawn</h1>
+                    <p class="post-subtitle">Anonymous FTP straight to the flag</p>
+                    <div class="post-meta">
+                        <p class="stamp" data-m="date">Rooted 26th July 2025</p>
+                    </div>
+                    <dl class="machine-info">
+                        <div><dt>Platform</dt><dd data-m="platform">HackTheBox</dd></div>
+                        <div><dt>OS</dt><dd data-m="os">Linux</dd></div>
+                        <div><dt>Difficulty</dt><dd data-m="difficulty"><span class="chip diff diff-veryeasy">Very Easy</span></dd></div>
+                        <div><dt>Tags</dt><dd data-m="tags">nmap, ftp, anonymous-login</dd></div>
+                    </dl>
+                </header>
+
+                <div class="post-body">
+                    <h2>Summary</h2>
+                    <p>Nmap found vsftpd 3.0.3 on port 21. The server allowed anonymous logins, so the flag could be downloaded with a simple <code>get</code>.</p>
+                    <h2>Enumeration</h2>
+                    <p>We can use NMAP to scan the network:</p>
+                    <pre><code>nmap -sC -sV 10.129.1.14
+</code></pre>
+                    <p>Using -sV will get the version of the software running on the port if possible. This is useful for initial access.</p>
+                    <p>Using -p- will typically take longer to scan as it does all ports and not just the most common ones.</p>
+                    <p>Network Scan Results:</p>
+                    <pre><code>Starting Nmap 7.95 ( https://nmap.org ) at 2025-07-26 17:02 BST
+Nmap scan report for 10.129.1.14
+Host is up (0.092s latency).
+Not shown: 999 closed tcp ports (reset)
+PORT   STATE SERVICE VERSION
+21/tcp open  ftp     vsftpd 3.0.3
+Service Info: OS: Unix
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 4.00 seconds
+</code></pre>
+                    <p>This machine shows us FTP is running on port 21 and gives us a version number. You can upload files to FTP servers if you have the correct credentials. You can also download files onto your host machine. FTP files can be intercepted by MiTM attacks and can be read in plain text.</p>
+                    <p>Using the following command we can check how to use FTP:</p>
+                    <pre><code>ftp -?
+</code></pre>
+                    <h2>Foothold</h2>
+                    <p>Certain FTP services are misconfigured and allow users to enter "anonymous" along with any password to grant them access to the FTP file server.</p>
+                    <p>Once in he can enter a command to help us see what we can use:</p>
+                    <pre><code>ftp&gt; help
+Commands may be abbreviated.  Commands are:
+
+!               ftp             msend           restart
+$               gate            newer           rhelp
+account         get             nlist           rmdir
+append          glob            nmap            rstatus
+ascii           hash            ntrans          runique
+bell            help            open            send
+binary          idle            page            sendport
+bye             image           passive         set
+case            lcd             pdir            site
+cd              less            pls             size
+cdup            lpage           pmlsd           sndbuf
+chmod           lpwd            preserve        status
+close           ls              progress        struct
+cr              macdef          prompt          sunique
+debug           mdelete         proxy           system
+delete          mdir            put             tenex
+dir             mget            pwd             throttle
+disconnect      mkdir           quit            trace
+edit            mls             quote           type
+epsv            mlsd            rate            umask
+epsv4           mlst            rcvbuf          unset
+epsv6           mode            recv            usage
+exit            modtime         reget           user
+features        more            remopts         verbose
+fget            mput            rename          xferbuf
+form            mreget          reset           ?
+</code></pre>
+                    <p>Like with Linux we can use "ls" and "cd" to navigate around the server. To get any files though we must use a command similar to:</p>
+                    <pre><code>ftp&gt; get flag.txt
+local: flag.txt remote: flag.txt
+229 Entering Extended Passive Mode (|||11163|)
+150 Opening BINARY mode data connection for flag.txt (32 bytes).
+100% |********************************|    32       17.79 KiB/s    00:00 ETA
+226 Transfer complete.
+32 bytes received in 00:00 (0.33 KiB/s)
+</code></pre>
+                    <p>After this we can simply use the "cat" command again in our host machine terminal to read the contents of the file:</p>
+                    <pre><code>┌──(exo㉿exo)-[~/Desktop/HTB]
+└─$ cat flag.txt
+[flag redacted]
+</code></pre>
+                    <h2>Flags</h2>
+                    <p>Flag captured (values not published).</p>
+                    <h2>Lessons &amp; Mitigations</h2>
+                    <p>A simple process of network scanning &gt; detecting open port &gt; exploiting default configuration &gt; collecting flag.</p>
+                    <p>Using the following tools or services:
+                    -  FTP</p>
+                    <ul>
+                        <li>Disable anonymous FTP unless it is genuinely needed, and never expose sensitive files on it.</li>
+                        <li>Replace FTP with SFTP/FTPS so credentials and data are not sent in clear text.</li>
+                    </ul>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 exo-exe. All rights reserved. // System online.</p>
+            <p class="note-null">0x00 = null byte. End of string.</p>
+        </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+</body>
+</html>

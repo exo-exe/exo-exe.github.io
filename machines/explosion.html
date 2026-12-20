@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="machine-name" content="Explosion">
+    <meta name="machine-platform" content="HackTheBox">
+    <meta name="machine-os" content="Windows">
+    <meta name="machine-difficulty" content="Very Easy">
+    <meta name="machine-date" content="2025-07-27">
+    <meta name="machine-tags" content="nmap, rdp, xfreerdp, blank-password">
+    <meta name="machine-description" content="Starting Point Tier 0. Remote Desktop exposed with an Administrator account that has no password.">
+    <title>exo-exe // Explosion</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div id="page-transition-overlay"></div>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <filter id="torn" x="-4%" y="-4%" width="108%" height="108%">
+            <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="11" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="14"/>
+        </filter>
+        <filter id="rough" x="-4%" y="-8%" width="108%" height="116%">
+            <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/>
+        </filter>
+    </svg>
+
+    <canvas id="matrix-background" aria-hidden="true"></canvas>
+    <button class="sound" id="sound" type="button" aria-pressed="false">[ sound: off ]</button>
+
+    <header class="header">
+        <div class="container">
+            <a href="../portfolio.html#home" class="logo" id="header-logo">
+                <span class="logo-text"></span><span class="blink-cursor">_</span>
+            </a>
+            <button class="menu-toggle" aria-label="Toggle navigation menu">
+                <span class="hamburger"></span>
+                <span class="hamburger"></span>
+                <span class="hamburger"></span>
+            </button>
+            <nav class="nav">
+                <ul class="nav-list">
+                    <li><a href="../portfolio.html#home" class="nav-link">Home</a></li>
+                    <li><a href="../portfolio.html#about" class="nav-link">About</a></li>
+                    <li><a href="../portfolio.html#projects" class="nav-link">Projects</a></li>
+                    <li><a href="../blog_research.html" class="nav-link">Blog</a></li>
+                    <li><a href="../machines.html" class="nav-link current">Machines</a></li>
+                    <li><a href="../portfolio.html#contact" class="nav-link">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="section-padding">
+        <div class="container post-container">
+            <a href="../machines.html" class="post-back">$ cd ../Machines.pwn()</a>
+
+            <article class="flyer post-flyer">
+                <span class="tape a"></span>
+                <span class="tape b"></span>
+
+                <span class="pwned-stamp big">Rooted</span>
+                <header class="post-head">
+                    <h1 class="post-title" data-m="name">Explosion</h1>
+                    <p class="post-subtitle">RDP as Administrator with a blank password</p>
+                    <div class="post-meta">
+                        <p class="stamp" data-m="date">Rooted 27th July 2025</p>
+                    </div>
+                    <dl class="machine-info">
+                        <div><dt>Platform</dt><dd data-m="platform">HackTheBox</dd></div>
+                        <div><dt>OS</dt><dd data-m="os">Windows</dd></div>
+                        <div><dt>Difficulty</dt><dd data-m="difficulty"><span class="chip diff diff-veryeasy">Very Easy</span></dd></div>
+                        <div><dt>Tags</dt><dd data-m="tags">nmap, rdp, xfreerdp, blank-password</dd></div>
+                    </dl>
+                </header>
+
+                <div class="post-body">
+                    <h2>Summary</h2>
+                    <p>Nmap showed RDP on port 3389. Connecting with <code>xfreerdp3</code> as <code>Administrator</code> and no password opened a full desktop session, with the flag on the desktop.</p>
+                    <h2>Enumeration</h2>
+                    <p>We can use NMAP to scan the network:</p>
+                    <pre><code>nmap -sV 10.129.1.13
+</code></pre>
+                    <p>Using -sV will get the version of the software running on the port if possible. This is useful for initial access.</p>
+                    <p>Using -p- will typically take longer to scan as it does all ports and not just the most common ones.</p>
+                    <p>Network Scan Results:</p>
+                    <pre><code>Starting Nmap 7.95 ( https://nmap.org ) at 2025-07-27 15:19 BST
+Nmap scan report for 10.129.1.13
+Host is up (0.088s latency).
+Not shown: 995 closed tcp ports (reset)
+PORT     STATE SERVICE       VERSION
+135/tcp  open  msrpc         Microsoft Windows RPC
+139/tcp  open  netbios-ssn   Microsoft Windows netbios-ssn
+445/tcp  open  microsoft-ds?
+3389/tcp open  ms-wbt-server Microsoft Terminal Services
+5985/tcp open  http          Microsoft HTTPAPI httpd 2.0 (SSDP/UPnP)
+Service Info: OS: Windows; CPE: cpe:/o:microsoft:windows
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 15.01 seconds
+</code></pre>
+                    <p>On this machine we have a couple of ports open. For this machine we are looking at RDP. Port 135 and Port 3389 stand out for this reason but we could look at the others if needed.</p>
+                    <h2>Foothold</h2>
+                    <p>By using the following command we can see what we can do to get an RDP session on the client:</p>
+                    <pre><code>xfreerdp3
+
+FreeRDP - A Free Remote Desktop Protocol Implementation
+See www.freerdp.com for more information
+
+Usage: xfreerdp3 [file] [options] [/v:&lt;server&gt;[:port]]
+
+Syntax:
+    /flag (enables flag)
+    /option:&lt;value&gt; (specifies option with value)
+    +toggle -toggle (enables or disables toggle, where '/' is a synonym of '+')
+
+    /a: &lt;addin&gt;[,&lt;options&gt;]           Addin
+    /action-script: &lt;file-name&gt;       Action script
+[... 377 lines trimmed ...]
+                Should the script not exist it is ignored.
+                Scripts can be provided at the default location ~/.config/freerdp/action.sh or as command line argument /action:script:&lt;path&gt;
+                The script will receive the current key combination as argument.
+                The output of the script is parsed for 'key-local' which tells that the script used the key combination, otherwise the combination is forwarded to the remote.
+</code></pre>
+                    <p>The following command specifies the target that we want to connect to:</p>
+                    <pre><code>xfreerdp3 /v:10.129.1.13
+</code></pre>
+                    <p>We may need to run this with a default credential to be able to gain access to the target machine by including an additional arguement:</p>
+                    <pre><code>xfreerdp3 /v:10.129.1.13 /u:Administrator
+</code></pre>
+                    <p>A FreeRDP window will then popup, showing you the Desktop environment of the target machine. In this case the flag is simply on the desktop in a txt file:</p>
+                    <pre><code>[flag redacted]
+</code></pre>
+                    <h2>Flags</h2>
+                    <p>Flag captured (values not published).</p>
+                    <h2>Lessons &amp; Mitigations</h2>
+                    <p>RDP is fun to use and exploit. Would take some further resources if I was having to guess or brute force credentials.</p>
+                    <ul>
+                        <li>Never leave the built-in Administrator account without a strong password; rename or disable it where possible.</li>
+                        <li>Do not expose RDP directly; put it behind a VPN or gateway and enable Network Level Authentication.</li>
+                    </ul>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 exo-exe. All rights reserved. // System online.</p>
+            <p class="note-null">0x00 = null byte. End of string.</p>
+        </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+</body>
+</html>

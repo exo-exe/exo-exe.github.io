@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="machine-name" content="Oopsie">
+    <meta name="machine-platform" content="HackTheBox">
+    <meta name="machine-os" content="Linux">
+    <meta name="machine-difficulty" content="Very Easy">
+    <meta name="machine-date" content="2026-02-21">
+    <meta name="machine-tags" content="nmap, burpsuite, gobuster, idor, cookie-tampering, file-upload, suid, path-hijack">
+    <meta name="machine-description" content="Starting Point Tier 2. Guest login, IDOR and cookie tampering lead to a PHP shell; credential reuse and a SUID binary finish it.">
+    <title>exo-exe // Oopsie</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div id="page-transition-overlay"></div>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <filter id="torn" x="-4%" y="-4%" width="108%" height="108%">
+            <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="11" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="14"/>
+        </filter>
+        <filter id="rough" x="-4%" y="-8%" width="108%" height="116%">
+            <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/>
+        </filter>
+    </svg>
+
+    <canvas id="matrix-background" aria-hidden="true"></canvas>
+    <button class="sound" id="sound" type="button" aria-pressed="false">[ sound: off ]</button>
+
+    <header class="header">
+        <div class="container">
+            <a href="../portfolio.html#home" class="logo" id="header-logo">
+                <span class="logo-text"></span><span class="blink-cursor">_</span>
+            </a>
+            <button class="menu-toggle" aria-label="Toggle navigation menu">
+                <span class="hamburger"></span>
+                <span class="hamburger"></span>
+                <span class="hamburger"></span>
+            </button>
+            <nav class="nav">
+                <ul class="nav-list">
+                    <li><a href="../portfolio.html#home" class="nav-link">Home</a></li>
+                    <li><a href="../portfolio.html#about" class="nav-link">About</a></li>
+                    <li><a href="../portfolio.html#projects" class="nav-link">Projects</a></li>
+                    <li><a href="../blog_research.html" class="nav-link">Blog</a></li>
+                    <li><a href="../machines.html" class="nav-link current">Machines</a></li>
+                    <li><a href="../portfolio.html#contact" class="nav-link">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="section-padding">
+        <div class="container post-container">
+            <a href="../machines.html" class="post-back">$ cd ../Machines.pwn()</a>
+
+            <article class="flyer post-flyer">
+                <span class="tape a"></span>
+                <span class="tape b"></span>
+
+                <span class="pwned-stamp big">Rooted</span>
+                <header class="post-head">
+                    <h1 class="post-title" data-m="name">Oopsie</h1>
+                    <p class="post-subtitle">IDOR and cookie tampering to a file upload shell, then a SUID PATH hijack to root</p>
+                    <div class="post-meta">
+                        <p class="stamp" data-m="date">Rooted 21st February 2026</p>
+                    </div>
+                    <dl class="machine-info">
+                        <div><dt>Platform</dt><dd data-m="platform">HackTheBox</dd></div>
+                        <div><dt>OS</dt><dd data-m="os">Linux</dd></div>
+                        <div><dt>Difficulty</dt><dd data-m="difficulty"><span class="chip diff diff-veryeasy">Very Easy</span></dd></div>
+                        <div><dt>Tags</dt><dd data-m="tags">nmap, burpsuite, gobuster, idor, cookie-tampering, file-upload, suid, path-hijack</dd></div>
+                    </dl>
+                </header>
+
+                <div class="post-body">
+                    <h2>Summary</h2>
+                    <p>Burp's site map revealed a login at <code>/cdn-cgi/login</code> with guest access. Changing the account <code>id</code> leaked the admin's access ID, and editing the cookies to match unlocked the upload page. A PHP reverse shell gave access as <code>www-data</code>, database credentials in <code>db.php</code> allowed a switch to <code>robert</code>, and the SUID <code>bugtracker</code> binary calling <code>cat</code> by relative path was hijacked through <code>$PATH</code> for root.</p>
+                    <h2>Enumeration</h2>
+                    <p>First we start off with a simple nmap scan of the target ip address and it reveals the following results:</p>
+                    <pre><code>nmap -sC -sV 10.129.95.191
+Starting Nmap 7.92 ( https://nmap.org ) at 2026-02-21 17:56 GMT
+Stats: 0:00:06 elapsed; 0 hosts completed (1 up), 1 undergoing Service Scan
+Service scan Timing: About 50.00% done; ETC: 17:56 (0:00:06 remaining)
+Nmap scan report for 10.129.95.191
+Host is up (0.016s latency).
+Not shown: 998 closed tcp ports (conn-refused)
+PORT   STATE SERVICE VERSION
+22/tcp open  ssh     OpenSSH 7.6p1 Ubuntu 4ubuntu0.3 (Ubuntu Linux; protocol 2.0)
+| ssh-hostkey:
+|   2048 61:e4:3f:d4:1e:e2:b2:f1:0d:3c:ed:36:28:36:67:c7 (RSA)
+|   256 24:1d:a4:17:d4:e3:2a:9c:90:5c:30:58:8f:60:77:8d (ECDSA)
+|_  256 78:03:0e:b4:a1:af:e5:c2:f9:8d:29:05:3e:29:c9:f2 (ED25519)
+80/tcp open  http    Apache httpd 2.4.29 ((Ubuntu))
+|_http-title: Welcome
+|_http-server-header: Apache/2.4.29 (Ubuntu)
+Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 7.43 seconds
+</code></pre>
+                    <p>We can see there is a web server so we can go and have a look on there. You would think on the website that there will be a login page. We can use Burp Suite proxy to spider the website.</p>
+                    <p>We need to make sure we alter the settings on Firefox to enable the proxy manually and give it the IP address of 127.0.0.1:8080. Once we load up Burp Suite go to Proxy and enable Intercept On and REFRESH the website.</p>
+                    <img src="../images/machines/oopsie/burp-suite-crawling.webp" alt="Burp Suite Crawling" loading="lazy">
+                    <p>We can see a login script so we can try and navigate to (IP ADDRESS)/cdn-cgi/login to see what we can find.</p>
+                    <img src="../images/machines/oopsie/oppsie-login-page.webp" alt="Oppsie Login Page" loading="lazy">
+                    <p>Fortunately there is an option to Login as Guest as otherwise we might have needed to brute force this.</p>
+                    <p>After successfully logging in as a guest we need to collect any potential useful information on each of the pages:
+                    -  Account Page - Account ID, Name and Account Email
+                    -  Brand Page - Brand ID
+                    -  Client Page - Client ID, Client Name and Client Email
+                    -  Uploads Page - No files but it says it requires "Super Admin Rights"</p>
+                    <h2>Foothold: IDOR &amp; Cookie Tampering</h2>
+                    <p>We can check for cookies to privilege escalate potentially. We can do this by going to the developer options. Right click the page click Inspect, Storage and then we can find another user with the value 2233.</p>
+                    <p>We can check the URL of certain pages for an id variable and we can change ours from 2 to 2233 or we could try and enumerate through a variety of numbers to see if it gives us access to other users such as using 1 instead.</p>
+                    <p>We have a result on the Account Page which discloses valuable information such as the Access ID:</p>
+                    <img src="../images/machines/oopsie/admin-access-id.webp" alt="Admin Access ID" loading="lazy">
+                    <p>We can take our previous cookie information and replace our user value and role value with this new information in the Inspect section:</p>
+                    <img src="../images/machines/oopsie/alter-user-cookie-to-admin.webp" alt="Alter User Cookie to Admin" loading="lazy">
+                    <p>After this simply refreshing the page allows up to upload files that we need. We could potentially use a RCE.</p>
+                    <p>We need to find out our IP and we can use the website: https://www.revshells.com/ to give us the command to make the PHP payload that we will upload to the site:</p>
+                    <img src="../images/machines/oopsie/reverse-shell-generator.webp" alt="Reverse Shell Generator" loading="lazy">
+                    <p>We also need to make sure that the PHP file can even be uploaded and fortunately it accepts it:</p>
+                    <img src="../images/machines/oopsie/proof-of-file-upload.webp" alt="Proof of File Upload" loading="lazy">
+                    <p>We need to make sure that we setup a listener as well though using the command. Once the shell.php is executed it will reach out to my own IP Address:</p>
+                    <pre><code>nc -lnvp 9001
+</code></pre>
+                    <p>First we need to find WHERE the file has gone to though specifically. We can do this using gobuster. The command is as follows:</p>
+                    <pre><code>gobuster dir --url http://{TARGET_IP}/ --wordlist /usr/share/wordlists/dirbuster/directory-list-2.3-small.txt -x php
+</code></pre>
+                    <p>It immediately found the /uploads directory but we can't access it but that doesn't mean that we can enter /(FILENAME) to potentially active the reverse shell:</p>
+                    <img src="../images/machines/oopsie/gobuster-directory-search.webp" alt="GoBuster Directory Search" loading="lazy">
+                    <p>We can only do so much on the current account so we need to laterally move but first we need to seek out some more information:</p>
+                    <img src="../images/machines/oopsie/reading-user-txt.webp" alt="Reading User.txt" loading="lazy">
+                    <p>We need to go into the shell by entering the shell command then following it up with:</p>
+                    <pre><code>python3 -c 'import pty;pty.spawn(&quot;/bin/bash&quot;)'
+</code></pre>
+                    <p>We can do this by entering the simple command and we get the response:</p>
+                    <pre><code>cat * | grep -i passw*
+
+if($_POST[&quot;username&quot;]===&quot;admin&quot; &amp;&amp; $_POST[&quot;password&quot;]===&quot;MEGACORP_4dm1n!!&quot;)
+&lt;input type=&quot;password&quot; name=&quot;password&quot; placeholder=&quot;Password&quot; /&gt;
+</code></pre>
+                    <p>We can check the users with:</p>
+                    <pre><code>cat /etc/passwd
+</code></pre>
+                    <p>A standout account is named robert but when you try and login using that username and the password we found it doesn't seem to work. We can check the information in each of the php files in the login folder using cat. When checking the db.php file we find something interesting:</p>
+                    <pre><code>&lt;?php
+$conn = mysqli_connect('localhost','robert','M3g4C0rpUs3r!','garage');
+?&gt;
+</code></pre>
+                    <p>We can try and use M3g4C0rpUs3r! as the password for robert and now that it's worked we can read the user.txt in his home directory:</p>
+                    <pre><code>cat user.txt
+[flag redacted]
+</code></pre>
+                    <h2>Privilege Escalation</h2>
+                    <p>We need to check the privileges of the robert account that we now have access to by using the following commands:</p>
+                    <pre><code>sudo-l
+
+OR
+
+id
+uid=1000(robert) gid=1000(robert) groups=1000(robert),1001(bugtracker)
+</code></pre>
+                    <p>Based on the groups that we found. We can see what he has access to using the following command:</p>
+                    <pre><code>find / -group bugtracker 2&gt;/dev/null
+</code></pre>
+                    <p>This returns one result which is a file:</p>
+                    <pre><code>/usr/bin/bugtracker
+</code></pre>
+                    <p>We can check what privileges and what type of file it is using:</p>
+                    <pre><code>robert@oopsie:~$ ls -la /usr/bin/bugtracker &amp;&amp; file /usr/bin/bugtracker
+
+-rwsr-xr-- 1 root bugtracker 8792 Jan 25  2020 /usr/bin/bugtracker
+/usr/bin/bugtracker: setuid ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/l, for GNU/Linux 3.2.0, BuildID[sha1]=b87543421344c400a
+95cbbe34bbc885698b52b8d, not stripped
+</code></pre>
+                    <p>The "setuid" is a set binary but can be used as an exploit. By running the file we can see that it is using cat. If we go to the /tmp file and create a file named cat, make it executable and add /tmp to the $PATH and then execute the bugtracker since it is running cat at root level we get access to Root:</p>
+                    <pre><code># head root.txt
+head root.txt
+[flag redacted]
+</code></pre>
+                    <h2>Flags</h2>
+                    <p>user.txt and root.txt captured (values not published).</p>
+                    <h2>Lessons &amp; Mitigations</h2>
+                    <p>Lots of small issues chained together: an IDOR, client-side role cookies, an unrestricted upload, credentials in source, and a SUID binary that trusts <code>$PATH</code>. Checking group membership with <code>id</code> was what pointed to the privilege escalation.</p>
+                    <ul>
+                        <li>Enforce authorisation server-side; never trust role or user IDs stored in cookies.</li>
+                        <li>Validate uploads by type and store them outside the web root without execute permissions.</li>
+                        <li>Keep database credentials out of web-readable files and do not reuse them for user accounts.</li>
+                        <li>SUID binaries should call other programs by absolute path, or not be SUID at all.</li>
+                    </ul>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 exo-exe. All rights reserved. // System online.</p>
+            <p class="note-null">0x00 = null byte. End of string.</p>
+        </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+</body>
+</html>

@@ -80,7 +80,135 @@
     <!-- MACHINE GRID START -->
 
 <div class="machine-grid">
-<p class="machine-empty">No machines rooted yet. Check back soon.</p>
+<div class="machine-card" data-name="oopsie" data-os="Linux" data-difficulty="Very Easy" data-platform="HackTheBox" data-date="2026-02-21" data-rank="0" data-tags="nmap burpsuite gobuster idor cookie-tampering file-upload suid path-hijack">
+  <span class="pwned-stamp">Rooted</span>
+  <h3 class="machine-name">Oopsie</h3>
+  <div class="machine-chips"><span class="chip">Linux</span> <span class="chip diff diff-very-easy">Very Easy</span> <span class="chip">HackTheBox</span></div>
+  <p class="machine-date">Rooted: 21st February 2026</p>
+  <p class="machine-description">Starting Point Tier 2. Guest login, IDOR and cookie tampering lead to a PHP shell; credential reuse and a SUID binary finish it.</p>
+  <p class="machine-tags"><span>#nmap</span> <span>#burpsuite</span> <span>#gobuster</span> <span>#idor</span> <span>#cookie-tampering</span> <span>#file-upload</span> <span>#suid</span> <span>#path-hijack</span></p>
+  <a href="machines/oopsie.html" class="project-link">Read.more()</a>
+</div>
+
+<div class="machine-card" data-name="responder" data-os="Windows" data-difficulty="Very Easy" data-platform="HackTheBox" data-date="2025-07-29" data-rank="0" data-tags="nmap lfi rfi responder ntlm john evil-winrm">
+  <span class="pwned-stamp">Rooted</span>
+  <h3 class="machine-name">Responder</h3>
+  <div class="machine-chips"><span class="chip">Windows</span> <span class="chip diff diff-very-easy">Very Easy</span> <span class="chip">HackTheBox</span></div>
+  <p class="machine-date">Rooted: 29th July 2025</p>
+  <p class="machine-description">Starting Point Tier 1. Abusing a PHP file inclusion to leak an NTLMv2 hash, cracking it and logging in over WinRM.</p>
+  <p class="machine-tags"><span>#nmap</span> <span>#lfi</span> <span>#rfi</span> <span>#responder</span> <span>#ntlm</span> <span>#john</span> <span>#evil-winrm</span></p>
+  <a href="machines/responder.html" class="project-link">Read.more()</a>
+</div>
+
+<div class="machine-card" data-name="appointment" data-os="Linux" data-difficulty="Very Easy" data-platform="HackTheBox" data-date="2025-07-27" data-rank="0" data-tags="nmap gobuster sqli web">
+  <span class="pwned-stamp">Rooted</span>
+  <h3 class="machine-name">Appointment</h3>
+  <div class="machine-chips"><span class="chip">Linux</span> <span class="chip diff diff-very-easy">Very Easy</span> <span class="chip">HackTheBox</span></div>
+  <p class="machine-date">Rooted: 27th July 2025</p>
+  <p class="machine-description">Starting Point Tier 1. A PHP login page that can be bypassed with a classic SQL injection.</p>
+  <p class="machine-tags"><span>#nmap</span> <span>#gobuster</span> <span>#sqli</span> <span>#web</span></p>
+  <a href="machines/appointment.html" class="project-link">Read.more()</a>
+</div>
+
+<div class="machine-card" data-name="crocodile" data-os="Linux" data-difficulty="Very Easy" data-platform="HackTheBox" data-date="2025-07-27" data-rank="0" data-tags="nmap ftp gobuster cleartext-credentials web">
+  <span class="pwned-stamp">Rooted</span>
+  <h3 class="machine-name">Crocodile</h3>
+  <div class="machine-chips"><span class="chip">Linux</span> <span class="chip diff diff-very-easy">Very Easy</span> <span class="chip">HackTheBox</span></div>
+  <p class="machine-date">Rooted: 27th July 2025</p>
+  <p class="machine-description">Starting Point Tier 1. Anonymous FTP leaks a user and password list that opens a hidden login.php.</p>
+  <p class="machine-tags"><span>#nmap</span> <span>#ftp</span> <span>#gobuster</span> <span>#cleartext-credentials</span> <span>#web</span></p>
+  <a href="machines/crocodile.html" class="project-link">Read.more()</a>
+</div>
+
+<div class="machine-card" data-name="explosion" data-os="Windows" data-difficulty="Very Easy" data-platform="HackTheBox" data-date="2025-07-27" data-rank="0" data-tags="nmap rdp xfreerdp blank-password">
+  <span class="pwned-stamp">Rooted</span>
+  <h3 class="machine-name">Explosion</h3>
+  <div class="machine-chips"><span class="chip">Windows</span> <span class="chip diff diff-very-easy">Very Easy</span> <span class="chip">HackTheBox</span></div>
+  <p class="machine-date">Rooted: 27th July 2025</p>
+  <p class="machine-description">Starting Point Tier 0. Remote Desktop exposed with an Administrator account that has no password.</p>
+  <p class="machine-tags"><span>#nmap</span> <span>#rdp</span> <span>#xfreerdp</span> <span>#blank-password</span></p>
+  <a href="machines/explosion.html" class="project-link">Read.more()</a>
+</div>
+
+<div class="machine-card" data-name="mongod" data-os="Linux" data-difficulty="Very Easy" data-platform="HackTheBox" data-date="2025-07-27" data-rank="0" data-tags="nmap mongodb mongosh unauthenticated">
+  <span class="pwned-stamp">Rooted</span>
+  <h3 class="machine-name">Mongod</h3>
+  <div class="machine-chips"><span class="chip">Linux</span> <span class="chip diff diff-very-easy">Very Easy</span> <span class="chip">HackTheBox</span></div>
+  <p class="machine-date">Rooted: 27th July 2025</p>
+  <p class="machine-description">Starting Point Tier 0. MongoDB on 27017 with access control disabled, flag in a sensitive_information database.</p>
+  <p class="machine-tags"><span>#nmap</span> <span>#mongodb</span> <span>#mongosh</span> <span>#unauthenticated</span></p>
+  <a href="machines/mongod.html" class="project-link">Read.more()</a>
+</div>
+
+<div class="machine-card" data-name="preignition" data-os="Linux" data-difficulty="Very Easy" data-platform="HackTheBox" data-date="2025-07-27" data-rank="0" data-tags="nmap gobuster web default-credentials">
+  <span class="pwned-stamp">Rooted</span>
+  <h3 class="machine-name">Preignition</h3>
+  <div class="machine-chips"><span class="chip">Linux</span> <span class="chip diff diff-very-easy">Very Easy</span> <span class="chip">HackTheBox</span></div>
+  <p class="machine-date">Rooted: 27th July 2025</p>
+  <p class="machine-description">Starting Point Tier 0. Gobuster finds a hidden admin.php that accepts admin:admin.</p>
+  <p class="machine-tags"><span>#nmap</span> <span>#gobuster</span> <span>#web</span> <span>#default-credentials</span></p>
+  <a href="machines/preignition.html" class="project-link">Read.more()</a>
+</div>
+
+<div class="machine-card" data-name="sequel" data-os="Linux" data-difficulty="Very Easy" data-platform="HackTheBox" data-date="2025-07-27" data-rank="0" data-tags="nmap mysql mariadb weak-credentials">
+  <span class="pwned-stamp">Rooted</span>
+  <h3 class="machine-name">Sequel</h3>
+  <div class="machine-chips"><span class="chip">Linux</span> <span class="chip diff diff-very-easy">Very Easy</span> <span class="chip">HackTheBox</span></div>
+  <p class="machine-date">Rooted: 27th July 2025</p>
+  <p class="machine-description">Starting Point Tier 1. MySQL/MariaDB on 3306 that lets root log in without a password.</p>
+  <p class="machine-tags"><span>#nmap</span> <span>#mysql</span> <span>#mariadb</span> <span>#weak-credentials</span></p>
+  <a href="machines/sequel.html" class="project-link">Read.more()</a>
+</div>
+
+<div class="machine-card" data-name="synced" data-os="Linux" data-difficulty="Very Easy" data-platform="HackTheBox" data-date="2025-07-27" data-rank="0" data-tags="nmap rsync anonymous-access">
+  <span class="pwned-stamp">Rooted</span>
+  <h3 class="machine-name">Synced</h3>
+  <div class="machine-chips"><span class="chip">Linux</span> <span class="chip diff diff-very-easy">Very Easy</span> <span class="chip">HackTheBox</span></div>
+  <p class="machine-date">Rooted: 27th July 2025</p>
+  <p class="machine-description">Starting Point Tier 0. An rsync daemon with an anonymous public share containing the flag.</p>
+  <p class="machine-tags"><span>#nmap</span> <span>#rsync</span> <span>#anonymous-access</span></p>
+  <a href="machines/synced.html" class="project-link">Read.more()</a>
+</div>
+
+<div class="machine-card" data-name="dancing" data-os="Windows" data-difficulty="Very Easy" data-platform="HackTheBox" data-date="2025-07-26" data-rank="0" data-tags="nmap smb smbclient null-session">
+  <span class="pwned-stamp">Rooted</span>
+  <h3 class="machine-name">Dancing</h3>
+  <div class="machine-chips"><span class="chip">Windows</span> <span class="chip diff diff-very-easy">Very Easy</span> <span class="chip">HackTheBox</span></div>
+  <p class="machine-date">Rooted: 26th July 2025</p>
+  <p class="machine-description">Starting Point Tier 0. An SMB share readable without a password, with the flag sitting in a user folder.</p>
+  <p class="machine-tags"><span>#nmap</span> <span>#smb</span> <span>#smbclient</span> <span>#null-session</span></p>
+  <a href="machines/dancing.html" class="project-link">Read.more()</a>
+</div>
+
+<div class="machine-card" data-name="fawn" data-os="Linux" data-difficulty="Very Easy" data-platform="HackTheBox" data-date="2025-07-26" data-rank="0" data-tags="nmap ftp anonymous-login">
+  <span class="pwned-stamp">Rooted</span>
+  <h3 class="machine-name">Fawn</h3>
+  <div class="machine-chips"><span class="chip">Linux</span> <span class="chip diff diff-very-easy">Very Easy</span> <span class="chip">HackTheBox</span></div>
+  <p class="machine-date">Rooted: 26th July 2025</p>
+  <p class="machine-description">Starting Point Tier 0. A vsftpd server that accepts anonymous logins and hands over the flag.</p>
+  <p class="machine-tags"><span>#nmap</span> <span>#ftp</span> <span>#anonymous-login</span></p>
+  <a href="machines/fawn.html" class="project-link">Read.more()</a>
+</div>
+
+<div class="machine-card" data-name="meow" data-os="Linux" data-difficulty="Very Easy" data-platform="HackTheBox" data-date="2025-07-26" data-rank="0" data-tags="nmap telnet default-credentials">
+  <span class="pwned-stamp">Rooted</span>
+  <h3 class="machine-name">Meow</h3>
+  <div class="machine-chips"><span class="chip">Linux</span> <span class="chip diff diff-very-easy">Very Easy</span> <span class="chip">HackTheBox</span></div>
+  <p class="machine-date">Rooted: 26th July 2025</p>
+  <p class="machine-description">Starting Point Tier 0. A lone Telnet service that lets you in as root with no password.</p>
+  <p class="machine-tags"><span>#nmap</span> <span>#telnet</span> <span>#default-credentials</span></p>
+  <a href="machines/meow.html" class="project-link">Read.more()</a>
+</div>
+
+<div class="machine-card" data-name="redeemer" data-os="Linux" data-difficulty="Very Easy" data-platform="HackTheBox" data-date="2025-07-26" data-rank="0" data-tags="nmap redis redis-cli unauthenticated">
+  <span class="pwned-stamp">Rooted</span>
+  <h3 class="machine-name">Redeemer</h3>
+  <div class="machine-chips"><span class="chip">Linux</span> <span class="chip diff diff-very-easy">Very Easy</span> <span class="chip">HackTheBox</span></div>
+  <p class="machine-date">Rooted: 26th July 2025</p>
+  <p class="machine-description">Starting Point Tier 0. A Redis server hidden from the default scan, open to anyone with redis-cli.</p>
+  <p class="machine-tags"><span>#nmap</span> <span>#redis</span> <span>#redis-cli</span> <span>#unauthenticated</span></p>
+  <a href="machines/redeemer.html" class="project-link">Read.more()</a>
+</div>
 </div>
 <!-- MACHINE GRID END -->
 

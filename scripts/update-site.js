@@ -29,7 +29,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
     'August', 'September', 'October', 'November', 'December'];
-const DIFF_ORDER = { easy: 1, medium: 2, hard: 3, insane: 4 };
+const DIFF_ORDER = { 'very-easy': 0, easy: 1, medium: 2, hard: 3, insane: 4 };
 
 function esc(str) {
     return String(str || '')
@@ -131,7 +131,7 @@ function renderMachine(m) {
     const tags = m.tags.length
         ? `\n  <p class="machine-tags">${m.tags.map((t) => `<span>#${esc(t)}</span>`).join(' ')}</p>`
         : '';
-    return `<div class="machine-card" data-name="${esc(m.name.toLowerCase())}" data-os="${esc(m.os)}" data-difficulty="${esc(m.difficulty)}" data-platform="${esc(m.platform)}" data-date="${esc(m.date)}" data-rank="${DIFF_ORDER[d] || 9}" data-tags="${esc(m.tags.join(' ').toLowerCase())}">
+    return `<div class="machine-card" data-name="${esc(m.name.toLowerCase())}" data-os="${esc(m.os)}" data-difficulty="${esc(m.difficulty)}" data-platform="${esc(m.platform)}" data-date="${esc(m.date)}" data-rank="${DIFF_ORDER[d] ?? 9}" data-tags="${esc(m.tags.join(' ').toLowerCase())}">
   <span class="pwned-stamp">Rooted</span>
   <h3 class="machine-name">${esc(m.name)}</h3>
   <div class="machine-chips"><span class="chip">${esc(m.os)}</span> <span class="chip diff diff-${esc(d)}">${esc(m.difficulty)}</span> <span class="chip">${esc(m.platform)}</span></div>
